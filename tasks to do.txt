@@ -1,0 +1,7 @@
+
+add content under the tour and activites sections ✅✅
+
+add faqs /accordian components also
+
+behind the input seach your destinations add 3 or 4 static images which changes overtime automatically
+remove the input search and add a heading in the left side with a form element in the right side with name email phone number of people ✅✅
