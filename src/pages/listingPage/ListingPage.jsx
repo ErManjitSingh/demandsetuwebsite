@@ -23,6 +23,7 @@ import ListingPageFooterBanner from '../../components/listingpageComponents/List
 import Article from '@/components/articles_blogs/Article';
 import ListingPageHeroBanner from '@/components/listingpageComponents/ListingPageHeroBanner';
 import TravelPerfection from '@/components/TravelPerfection';
+import FAQAccordion from '../../components/listingpageComponents/FAQAccordion';
 
 // Custom hook for drag scrolling
 const useDragScroll = () => {
@@ -92,6 +93,17 @@ const ListingPage = () => {
   const domesticScroll = useDragScroll();
   const internationalScroll = useDragScroll();
   const honeymoonScroll = useDragScroll();
+
+  console.log('currentDemandfromlistingpage', currentDemand);
+
+  // title of the page
+  const title = currentDemand?.title;
+
+  // main content of the page
+  const mainContent = currentDemand?.mainContent;
+
+  // faqs of the page
+  const faqs = currentDemand?.faqs;
 
   useEffect(() => {
     if (demands && demands.length > 0 && slug) {
@@ -408,54 +420,29 @@ const ListingPage = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'white' }}>
+    <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <ListingPageHeroBanner />
+      <ListingPageHeroBanner title={title} />
 
       <TravelPerfection />
 
-      <Article />
+      <Article title={title} mainContent={mainContent} />
 
       {/* Upcoming Trips Banner */}
       <section
+        className="pt-12 pb-12 relative my-8 bg-cover bg-center"
         style={{
-          paddingTop: '3rem',
-          paddingBottom: '3rem',
           backgroundImage:
             "url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          position: 'relative',
-          margin: '2rem 0rem',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          }}
-        ></div>
-        <div style={{ position: 'relative', zIndex: 10, textAlign: 'center' }}>
-          <h2
-            style={{
-              fontSize: '3rem',
-              fontWeight: 'bold',
-              color: 'white',
-              marginBottom: '1rem',
-              fontFamily: 'cursive',
-            }}
-          >
-            Upcoming Trips
-          </h2>
+        <div className="absolute inset-0 bg-black/50"></div>
+        <div className="relative z-10 text-center">
+          <h2 className="text-5xl font-bold text-white mb-4 font-cursive">Upcoming Trips</h2>
         </div>
       </section>
 
       {/* domestic trips */}
-
       <div className="relative">
         {/* Background Section */}
         <section
@@ -465,22 +452,16 @@ const ListingPage = () => {
               "url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')",
           }}
         >
-          {/* Background Overlay */}
           <div className="absolute inset-0 z-10"></div>
-
-          {/* Section Header */}
           <div className="relative z-20 max-w-7xl mx-auto px-4 text-center pt-8">
             <h2 className="text-4xl font-bold text-white m-0 drop-shadow-md font-cursive">
               Domestic Trips
             </h2>
           </div>
         </section>
-
         {/* Cards Section with Horizontal Scroll */}
         <div className="relative -mt-[150px] z-30 max-w-7xl mx-auto px-4 pb-12">
-          {/* Navigation Arrows Container */}
           <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-2 md:px-4 mr-2 ml-2">
-            {/* Left Arrow */}
             <button
               onClick={() => domesticScroll.scrollCards('left')}
               className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40"
@@ -488,8 +469,6 @@ const ListingPage = () => {
             >
               <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
             </button>
-
-            {/* Right Arrow */}
             <button
               onClick={() => domesticScroll.scrollCards('right')}
               className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40 "
@@ -498,7 +477,6 @@ const ListingPage = () => {
               <ChevronRight className="w-6 h-6 md:w-8 md:h-8" />
             </button>
           </div>
-
           <div
             ref={domesticScroll.containerRef}
             className={`flex overflow-x-auto gap-6 py-4 scroll-smooth snap-x snap-mandatory scrollbar-hide  ${
@@ -520,16 +498,8 @@ const ListingPage = () => {
             {domesticTrips.map(trip => (
               <div
                 key={trip.id}
-                className="
-         flex-none 
-         w-52 sm:w-56 md:w-60 lg:w-64 
-         flex flex-col 
-         bg-white rounded-2xl shadow-lg 
-         transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl 
-         select-none snap-start
-       "
+                className="flex-none w-52 sm:w-56 md:w-60 lg:w-64 flex flex-col bg-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl select-none snap-start"
               >
-                {/* Image container with bottom title overlay */}
                 <div className="relative w-full h-72 rounded-2xl overflow-hidden">
                   <img src={trip.image} alt={trip.title} className="w-full h-full object-cover" />
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
@@ -538,24 +508,12 @@ const ListingPage = () => {
                     </h3>
                   </div>
                 </div>
-
-                {/* Content below image */}
                 <div className="flex flex-col flex-grow p-4 ">
                   <p className="text-orange-500 font-semibold text-sm">{trip.duration}</p>
                   <p className="text-gray-600 text-sm flex-grow mt-1">{trip.subtitle}</p>
-
-                  {/* Buttons area */}
                   <div className="mt-4 flex items-center space-x-2">
                     <Phone className="w-6 h-6" />
-                    {/* Primary button */}
-                    <button
-                      className="
-               flex-1 flex items-center justify-center gap-2 
-               bg-orange-500 text-white px-2 py-2 rounded-full 
-               text-sm font-semibold transition-colors duration-300 
-               hover:bg-orange-600
-             "
-                    >
+                    <button className="flex-1 flex items-center justify-center gap-2 bg-orange-500 text-white px-2 py-2 rounded-full text-sm font-semibold transition-colors duration-300 hover:bg-orange-600">
                       <span>{trip.buttonText || 'Request Callback'}</span>
                     </button>
                   </div>
@@ -568,7 +526,6 @@ const ListingPage = () => {
 
       {/* International Trips */}
       <div className="relative">
-        {/* Background Section */}
         <section
           className="relative h-[300px] pt-12 pb-4 bg-cover bg-center"
           style={{
@@ -576,20 +533,15 @@ const ListingPage = () => {
               "url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')",
           }}
         >
-          {/* Background Overlay */}
           <div className="absolute inset-0 z-10"></div>
-          {/* Section Header */}
           <div className="relative z-20 max-w-7xl mx-auto px-4 text-center pt-8">
             <h2 className="text-4xl font-bold text-white m-0 drop-shadow-md font-cursive">
               International Trips
             </h2>
           </div>
         </section>
-        {/* Cards Section with Horizontal Scroll */}
         <div className="relative -mt-[150px] z-30 max-w-7xl mx-auto px-4 pb-12">
-          {/* Navigation Arrows Container */}
           <div className="absolute  inset-y-0 left-0 right-0 flex items-center justify-between px-2 md:px-4 mr-2 ml-2">
-            {/* Left Arrow */}
             <button
               onClick={() => internationalScroll.scrollCards('left')}
               className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40"
@@ -597,7 +549,6 @@ const ListingPage = () => {
             >
               <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
             </button>
-            {/* Right Arrow */}
             <button
               onClick={() => internationalScroll.scrollCards('right')}
               className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40 "
@@ -629,7 +580,6 @@ const ListingPage = () => {
                 key={trip.id}
                 className="flex-none w-52 sm:w-56 md:w-60 lg:w-64 flex flex-col bg-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl select-none snap-start"
               >
-                {/* Image container with bottom title overlay */}
                 <div className="relative w-full h-72 rounded-2xl overflow-hidden">
                   <img src={trip.image} alt={trip.title} className="w-full h-full object-cover" />
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
@@ -638,14 +588,11 @@ const ListingPage = () => {
                     </h3>
                   </div>
                 </div>
-                {/* Content below image */}
                 <div className="flex flex-col flex-grow p-4 ">
                   <p className="text-orange-500 font-semibold text-sm">{trip.duration}</p>
                   <p className="text-gray-600 text-sm flex-grow mt-1">{trip.subtitle}</p>
-                  {/* Buttons area */}
                   <div className="mt-4 flex items-center space-x-2">
                     <Phone className="w-6 h-6" />
-                    {/* Primary button */}
                     <button className="flex-1 flex items-center justify-center gap-2 bg-orange-500 text-white px-2 py-2 rounded-full text-sm font-semibold transition-colors duration-300 hover:bg-orange-600">
                       <span>{trip.buttonText || 'Request Callback'}</span>
                     </button>
@@ -659,7 +606,6 @@ const ListingPage = () => {
 
       {/* Honeymoon Special Tours */}
       <div className="relative">
-        {/* Background Section */}
         <section
           className="relative h-[300px] pt-12 pb-4 bg-cover bg-center"
           style={{
@@ -667,9 +613,7 @@ const ListingPage = () => {
               "url('https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')",
           }}
         >
-          {/* Background Overlay */}
           <div className="absolute inset-0 z-10"></div>
-          {/* Section Header */}
           <div className="relative z-20 max-w-7xl mx-auto px-4 text-center pt-8">
             <h2 className="text-4xl font-bold text-white m-0 drop-shadow-md font-cursive">
               Honeymoon <span className="text-pink-300">Special Tours</span>
@@ -680,11 +624,8 @@ const ListingPage = () => {
             </div>
           </div>
         </section>
-        {/* Cards Section with Horizontal Scroll */}
         <div className="relative -mt-[150px] z-30 max-w-7xl mx-auto px-4 pb-12">
-          {/* Navigation Arrows Container */}
           <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-2 md:px-4 mr-2 ml-2">
-            {/* Left Arrow */}
             <button
               onClick={() => honeymoonScroll.scrollCards('left')}
               className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40"
@@ -692,7 +633,6 @@ const ListingPage = () => {
             >
               <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
             </button>
-            {/* Right Arrow */}
             <button
               onClick={() => honeymoonScroll.scrollCards('right')}
               className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40 "
@@ -724,7 +664,6 @@ const ListingPage = () => {
                 key={trip.id}
                 className="flex-none w-52 sm:w-56 md:w-60 lg:w-64 flex flex-col bg-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl select-none snap-start"
               >
-                {/* Image container with bottom title overlay */}
                 <div className="relative w-full h-72  rounded-2xl overflow-hidden">
                   <img src={trip.image} alt={trip.title} className="w-full h-full object-cover" />
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
@@ -733,14 +672,11 @@ const ListingPage = () => {
                     </h3>
                   </div>
                 </div>
-                {/* Content below image */}
                 <div className="flex flex-col flex-grow p-4 ">
                   <p className="text-orange-500 font-semibold text-sm">{trip.duration}</p>
                   <p className="text-gray-600 text-sm flex-grow mt-1">{trip.subtitle}</p>
-                  {/* Buttons area */}
                   <div className="mt-4 flex items-center space-x-2">
                     <Phone className="w-6 h-6" />
-                    {/* Primary button */}
                     <button className="flex-1 flex items-center justify-center gap-2 bg-orange-500 text-white px-2 py-2 rounded-full text-sm font-semibold transition-colors duration-300 hover:bg-orange-600">
                       <span>Request Callback</span>
                     </button>
@@ -752,109 +688,34 @@ const ListingPage = () => {
         </div>
       </div>
 
+      {/* FAQ Section */}
+      {faqs && faqs.length > 0 && (
+        <section className="py-12 bg-gray-50 mb-6">
+          <div className="max-w-7xl mx-auto px-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-center mb-8 text-orange-500 font-cursive">
+              Frequently Asked Questions
+            </h2>
+            <FAQAccordion faqs={faqs} />
+          </div>
+        </section>
+      )}
+
       {/* Why Demandstu tours Section */}
-      <section style={{ paddingTop: '3rem', paddingBottom: '3rem', backgroundColor: '#F97316' }}>
-        <div style={containerStyle}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '2rem',
-              alignItems: 'center',
-            }}
-          >
+      <section className="pt-12 pb-12 bg-orange-500">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
             <div>
-              <h3
-                style={{
-                  fontSize: '2.875rem',
-                  fontWeight: 'bold',
-                  marginBottom: '1rem',
-                  color: 'white',
-                }}
-                className="text-center sm:text-left"
-              >
+              <h3 className="text-5xl font-bold mb-4 text-white text-center sm:text-left">
                 Why Demandsetu tours ?
               </h3>
-              <h5
-                style={{
-                  marginBottom: '1.5rem',
-                  fontSize: '1.7rem',
-                  fontWeight: 'bold',
-                  color: 'white',
-                }}
-              >
+              <h5 className="mb-6 text-2xl font-bold text-white">
                 We have experience to deal with metropolitan cities with 150+ ground team suppliers.
               </h5>
-              {/* <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-                  <div
-                    style={{
-                      width: '0.5rem',
-                      height: '0.5rem',
-                      backgroundColor: '#f97316',
-                      borderRadius: '50%',
-                      marginTop: '0.5rem',
-                    }}
-                  ></div>
-                  <div>
-                    <h4 style={{ fontWeight: '600', margin: '0 0 0.25rem 0' }}>WHAT WE OFFER</h4>
-                    <p style={{ fontSize: '0.875rem', color: '#4b5563', margin: 0 }}>
-                      Demandstu Tours
-                    </p>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-                  <div
-                    style={{
-                      width: '0.5rem',
-                      height: '0.5rem',
-                      backgroundColor: '#f97316',
-                      borderRadius: '50%',
-                      marginTop: '0.5rem',
-                    }}
-                  ></div>
-                  <div>
-                    <h4 style={{ fontWeight: '600', margin: '0 0 0.25rem 0' }}>OUR SERVICES</h4>
-                    <p style={{ fontSize: '0.875rem', color: '#4b5563', margin: 0 }}>We offer</p>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-                  <div
-                    style={{
-                      width: '0.5rem',
-                      height: '0.5rem',
-                      backgroundColor: '#f97316',
-                      borderRadius: '50%',
-                      marginTop: '0.5rem',
-                    }}
-                  ></div>
-                  <div>
-                    <h4 style={{ fontWeight: '600', margin: '0 0 0.25rem 0' }}>
-                      TRAVEL DESTINATIONS
-                    </h4>
-                    <p style={{ fontSize: '0.875rem', color: '#4b5563', margin: 0 }}>
-                      Travel Destinations
-                    </p>
-                  </div>
-                </div>
-              </div> */}
             </div>
-
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ display: 'inline-block' }}>
-                <div
-                  style={{
-                    width: '8rem',
-                    height: '8rem',
-                    backgroundColor: '#fed7aa',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '1rem auto',
-                  }}
-                >
-                  <div style={{ fontSize: '3.75rem' }}>🧑‍💼</div>
+            <div className="text-center">
+              <div className="inline-block">
+                <div className="w-32 h-32 bg-orange-200 rounded-full flex items-center justify-center m-4">
+                  <div className="text-6xl">🧑‍💼</div>
                 </div>
               </div>
             </div>
@@ -864,119 +725,42 @@ const ListingPage = () => {
       </section>
 
       {/* Footer */}
-      <footer
-        style={{
-          backgroundColor: '#F97316',
-          color: 'white',
-          paddingTop: '2rem',
-          paddingBottom: '2rem',
-        }}
-      >
-        <div style={containerStyle}>
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              gap: '1.5rem',
-              marginBottom: '1.5rem',
-            }}
-          >
+      <footer className="bg-orange-500 text-white pt-8 pb-8">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-wrap justify-center gap-6 mb-6">
             <a
               href="#"
-              style={{
-                width: '2.5rem',
-                height: '2.5rem',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                transformOrigin: 'center',
-              }}
-              className="hover:scale-110 active:scale-95"
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
             >
               <Instagram className="w-5 h-5 text-black" />
             </a>
             <a
               href="#"
-              style={{
-                width: '2.5rem',
-                height: '2.5rem',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                transformOrigin: 'center',
-              }}
-              className="hover:scale-110 active:scale-95"
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
             >
               <Facebook className="w-5 h-5 text-black" />
             </a>
             <a
               href="#"
-              style={{
-                width: '2.5rem',
-                height: '2.5rem',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                transformOrigin: 'center',
-              }}
-              className="hover:scale-110 active:scale-95"
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
             >
               <Twitter className="w-5 h-5 text-black" />
             </a>
             <a
               href="#"
-              style={{
-                width: '2.5rem',
-                height: '2.5rem',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                transformOrigin: 'center',
-              }}
-              className="hover:scale-110 active:scale-95"
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
             >
               <Linkedin className="w-5 h-5 text-black" />
             </a>
             <a
               href="#"
-              style={{
-                width: '2.5rem',
-                height: '2.5rem',
-                backgroundColor: 'white',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                transformOrigin: 'center',
-              }}
-              className="hover:scale-110 active:scale-95"
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
             >
               <Youtube className="w-5 h-5 text-black" />
             </a>
           </div>
-          <div style={{ textAlign: 'center', fontSize: '0.875rem', color: 'white' }}>
-            <p style={{ margin: 0, fontWeight: 'bold' }}>
-              © 2024 Demandstu Tours. All rights reserved.
-            </p>
+          <div className="text-center text-sm text-white font-bold">
+            <p className="m-0">© 2024 Demandstu Tours. All rights reserved.</p>
           </div>
         </div>
       </footer>

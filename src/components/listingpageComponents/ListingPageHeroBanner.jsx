@@ -18,7 +18,7 @@ const bgImage = {
     'https://images.pexels.com/photos/3467921/pexels-photo-3467921.jpeg?auto=compress&cs=tinysrgb&w=1920',
 };
 
-const ListingPageHeroBanner = () => {
+const ListingPageHeroBanner = ({ title }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const images = Object.values(bgImage);
 
@@ -53,7 +53,7 @@ const ListingPageHeroBanner = () => {
             {/* Left Side - Heading */}
             <div className="w-full md:w-1/2 text-left">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 drop-shadow-lg">
-                Find Next Place To Visit
+                {title}
               </h2>
               <p className="text-lg md:text-xl font-semibold text-white drop-shadow-md">
                 Discover amazing places at exclusive deals

@@ -22,6 +22,29 @@ export const DemandProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState(null);
+  const [packages, setPackages] = useState([]);
+
+  const fetchPackage = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await fetch(`${config.API_HOST}/api/add/get`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log('packages', result);
+      setPackages(result.data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // package name usestate /api/add/get
 
   // Function to fetch all demands
   const fetchDemands = async () => {
@@ -36,7 +59,7 @@ export const DemandProvider = ({ children }) => {
       }
 
       const result = await response.json();
-      console.log(result);
+      // console.log('resultfromdemandContext', result);
       // Extract the data array from the response
       if (result.success && result.data) {
         setDemands(result.data);
@@ -62,6 +85,7 @@ export const DemandProvider = ({ children }) => {
   // Fetch data on component mount
   useEffect(() => {
     fetchDemands();
+    fetchPackage();
   }, []);
 
   const value = {

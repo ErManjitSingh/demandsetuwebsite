@@ -54,6 +54,7 @@ export function Navbar({ brandName, routes, action }) {
               className="relative"
               onMouseEnter={() => setShowDestinations(true)}
               onMouseLeave={() => setShowDestinations(false)}
+              onClick={() => setShowDestinations(prev => !prev)}
             >
               <button className="flex items-center gap-1 text-white font-semibold hover:text-gray-200 transition-colors">
                 {item.name}
@@ -104,9 +105,9 @@ export function Navbar({ brandName, routes, action }) {
     <>
       {/* old color ff8c00 */}
       <MTNavbar
-        className="px-4 py-2 w-full  rounded"
+        className="px-4 py-2 w-full  rounded-xl"
         style={{
-          backgroundColor: "transparent",
+          backgroundColor: 'transparent',
         }}
       >
         <div className="w-full flex items-center justify-between">

@@ -3,7 +3,6 @@ import { Navbar } from '@/widgets/layout';
 import routes from '@/routes';
 import Home from './pages/Home';
 import { DemandProvider } from './contexts/DemandContext';
-import ContactForm from './components/ContactForm';
 import ListingPage from './pages/listingPage/ListingPage';
 import './index.css';
 
