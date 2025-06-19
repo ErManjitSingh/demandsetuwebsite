@@ -1,20 +1,21 @@
 
 add content under the tour and activites sections ✅✅
 
-add faqs /accordian components also
+add faqs /accordian components also ✅✅
 
-behind the input seach your destinations add 3 or 4 static images which changes overtime automatically
+behind the input seach your destinations add 3 or 4 static images which changes overtime automatically ✅✅
 remove the input search and add a heading in the left side with a form element in the right side with name email phone number of people ✅✅
 
 add title of the page in the listing page ✅✅
 add main content to the page also ✅✅
-
 but fix how the content is shown in the meghalaya page ,
 
-fetch the data of packages from api,
 
 
 that the data has faq use them to make accordian style faqs ✅✅ ,
 
+
 id match karni hai of widlife theme packages so that we can get that from another api ans show them in the wildlife section package cards 
 selectedpackages ki id we have to  match karawani hai to packagemaker and then show the results in the theme sections 
+
+fetch the data of packages from api,

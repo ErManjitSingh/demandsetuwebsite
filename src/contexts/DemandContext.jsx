@@ -36,9 +36,10 @@ export const DemandProvider = ({ children }) => {
 
       const result = await response.json();
       // console.log('packages', result);
-      setPackages(result.data);
+      setPackages(result);
     } catch (err) {
       setError(err.message);
+      console.error('Error fetching packages:', err);
     } finally {
       setLoading(false);
     }
@@ -88,11 +89,13 @@ export const DemandProvider = ({ children }) => {
     fetchPackage();
   }, []);
 
+
   const value = {
     demands,
     loading,
     error,
     pagination,
+    packages,
     refreshDemands,
     fetchDemands,
   };
