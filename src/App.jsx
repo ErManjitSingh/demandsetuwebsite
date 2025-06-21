@@ -1,9 +1,10 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Navbar } from '@/widgets/layout';
+import { DemandProvider } from './contexts/DemandContext';
 import routes from '@/routes';
 import Home from './pages/Home';
-import { DemandProvider } from './contexts/DemandContext';
 import ListingPage from './pages/listingPage/ListingPage';
+import ProductPage from './pages/productPage/ProductPage';
 import './index.css';
 
 function App() {
@@ -25,6 +26,8 @@ function App() {
         <Route path="/home" element={<Navigate replace to="/" />} />
         {/* Route for slug-based URLs to ListingPage */}
         <Route path="/:country/:slug" element={<ListingPage />} />
+
+        <Route path="/product" element={<ProductPage />} />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     </DemandProvider>

@@ -1,7 +1,14 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 
-const TripSection = ({ title, backgroundImage, trips, scroll, cardKey = 'id' }) => (
+const TripSection = ({
+  title,
+  backgroundImage,
+  trips,
+  scroll,
+  cardKey = 'id',
+  customTitleClass = '',
+}) => (
   <div className="relative">
     <section
       className="relative h-[300px] pt-12 pb-4 bg-cover bg-center"
@@ -9,7 +16,15 @@ const TripSection = ({ title, backgroundImage, trips, scroll, cardKey = 'id' }) 
     >
       <div className="absolute inset-0 z-10"></div>
       <div className="relative z-20 max-w-7xl mx-auto px-4 text-center pt-8">
-        <h2 className="text-4xl font-bold text-white m-0 drop-shadow-md font-cursive">{title}</h2>
+        <h2
+          className={
+            customTitleClass
+              ? customTitleClass
+              : 'text-4xl font-bold text-white m-0 drop-shadow-md font-cursive'
+          }
+        >
+          {title}
+        </h2>
       </div>
     </section>
     <div className="relative -mt-[150px] z-30 max-w-7xl mx-auto px-4 pb-12">

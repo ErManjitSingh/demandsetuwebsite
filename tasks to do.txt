@@ -19,3 +19,15 @@ id match karni hai of widlife theme packages so that we can get that from anothe
 selectedpackages ki id we have to  match karawani hai to packagemaker and then show the results in the theme sections 
 
 fetch the data of packages from api,
+
+
+add an image in the backend for the theme section
+----------------------
+product page tasks
+
+made left and right div for the product page ✅✅
+made product book now components which scrolls when we scroll till it reaches faq's section ✅✅
+
+add the itineray,activites,flights,stays,transfer when we click on one of them then it should display the data related to that particular product 
+
+also for itineray make accordian style day1 and day2 components 

@@ -1,4 +1,4 @@
-const ListingPageFooterBanner = () => {
+const WhyDemandSetuFooterBanner = () => {
   return (
     // Outer wrapper: split background (top half white, bottom half orange)
     <div
@@ -100,4 +100,4 @@ const ListingPageFooterBanner = () => {
   );
 };
 
-export default ListingPageFooterBanner;
+export default WhyDemandSetuFooterBanner;
