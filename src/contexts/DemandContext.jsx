@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { fetchPackages, fetchDemands as fetchDemandsAPI } from '../services/apiPackages';
 
 const config = {
   API_HOST: 'https://pluto-hotel-server-15c83810c41c.herokuapp.com',
@@ -18,24 +19,18 @@ export const useDemand = () => {
 
 // Provider component
 export const DemandProvider = ({ children }) => {
+  const [packages, setPackages] = useState([]);
   const [demands, setDemands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState(null);
-  const [packages, setPackages] = useState([]);
 
   const fetchPackage = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${config.API_HOST}/api/add/get`);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
-      // console.log('packages', result);
+      const result = await fetchPackages();
+      console.log('allpackages', result);
       setPackages(result);
     } catch (err) {
       setError(err.message);
@@ -45,24 +40,15 @@ export const DemandProvider = ({ children }) => {
     }
   };
 
-  // package name usestate /api/add/get
-
   // Function to fetch all demands
   const fetchDemands = async () => {
     try {
       setLoading(true);
       setError(null);
-
-      const response = await fetch(`${config.API_HOST}/api/demand/all`);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
-      // console.log('resultfromdemandContext', result);
+      const result = await fetchDemandsAPI();
       // Extract the data array from the response
       if (result.success && result.data) {
+        console.log('allDemands', result.data);
         setDemands(result.data);
         setPagination(result.pagination);
       } else {
@@ -88,7 +74,6 @@ export const DemandProvider = ({ children }) => {
     fetchDemands();
     fetchPackage();
   }, []);
-
 
   const value = {
     demands,

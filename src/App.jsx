@@ -27,7 +27,7 @@ function App() {
         {/* Route for slug-based URLs to ListingPage */}
         <Route path="/:country/:slug" element={<ListingPage />} />
 
-        <Route path="/product" element={<ProductPage />} />
+        <Route path="/product/:packageId" element={<ProductPage />} />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     </DemandProvider>

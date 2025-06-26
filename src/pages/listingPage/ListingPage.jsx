@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useDemand } from '../../contexts/DemandContext';
@@ -10,6 +8,7 @@ import TravelPerfection from '../../components/TravelPerfection';
 import FAQAccordion from '../../components/FAQAccordion';
 import TripSection from '../../components/TripSection';
 import WhyDemandSetuSection from '../../components/WhyDemandSetuSection';
+import Loader from '../../components/Loader';
 
 // Custom hook for drag scrolling
 const useDragScroll = () => {
@@ -137,20 +136,22 @@ const ListingPage = () => {
     }
   }, [demands, country, slug]);
 
-  if (loading) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-        }}
-      >
-        <div style={{ fontSize: '1.25rem' }}>Loading...</div>
-      </div>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <div
+  //       style={{
+  //         display: 'flex',
+  //         alignItems: 'center',
+  //         justifyContent: 'center',
+  //         minHeight: '100vh',
+  //       }}
+  //     >
+  //       <div style={{ fontSize: '1.25rem' }}>Loading...</div>
+  //     </div>
+  //   );
+  // }
+
+  if (loading) return <Loader />;
 
   // Filter packages for the current state (allow partial match)
   const statePackages = packages?.filter(pkg =>

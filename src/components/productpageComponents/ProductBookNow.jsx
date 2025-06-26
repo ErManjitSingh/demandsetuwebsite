@@ -49,7 +49,7 @@ const ProductBookNow = ({ containerClassName = '' }) => {
             </span>
           </div>
         </div>
-        <button className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xl md:text-2xl font-semibold py-2 md:py-4 rounded-lg transition duration-200">
+        <button className="w-full bg-orange-500 hover:bg-orange-600 text-white text-2xl  font-semibold py-2  rounded-lg transition duration-200">
           Book Now
         </button>
       </div>
@@ -124,7 +124,7 @@ const ProductBookNow = ({ containerClassName = '' }) => {
         </div>
         <button
           type="submit"
-          className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xl md:text-2xl font-semibold py-2 md:py-3 rounded-lg transition duration-200 mt-2 shadow-lg"
+          className="w-full bg-orange-500 hover:bg-orange-600 text-white  text-2xl font-semibold py-2  rounded-lg transition duration-200 mt-2 shadow-lg"
         >
           Book Now
         </button>
