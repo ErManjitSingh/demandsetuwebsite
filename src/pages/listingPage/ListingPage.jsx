@@ -126,7 +126,7 @@ const ListingPage = () => {
   if (slug) {
     stateParam = slug.split('-')[0];
   }
-  console.log('stateParam', stateParam);
+  // console.log('stateParam', stateParam);
 
   // Find the current demand for this state
   useEffect(() => {
@@ -136,28 +136,13 @@ const ListingPage = () => {
     }
   }, [demands, country, slug]);
 
-  // if (loading) {
-  //   return (
-  //     <div
-  //       style={{
-  //         display: 'flex',
-  //         alignItems: 'center',
-  //         justifyContent: 'center',
-  //         minHeight: '100vh',
-  //       }}
-  //     >
-  //       <div style={{ fontSize: '1.25rem' }}>Loading...</div>
-  //     </div>
-  //   );
-  // }
-
   if (loading) return <Loader />;
 
   // Filter packages for the current state (allow partial match)
   const statePackages = packages?.filter(pkg =>
     pkg.package?.state?.toLowerCase().replace(/ /g, '_').includes(stateParam)
   );
-  console.log('statePackages', statePackages);
+  // console.log('statePackages', statePackages);
 
   // Prepare domestic trips (all packages for this state)
   const domesticTrips = statePackages?.map(pkg => ({
@@ -168,12 +153,12 @@ const ListingPage = () => {
     image: pkg.package?.packageImages?.[0] || '',
     buttonText: 'Request Callback',
   }));
-  console.log('domesticTrips', domesticTrips);
+  // console.log('domesticTrips', domesticTrips);
 
   // Prepare themed sections from selectedPackages
   const selectedPackages = currentDemand?.selectedPackages || [];
   const themes = [...new Set(selectedPackages.map(pkg => pkg.theme))];
-  console.log('themes', themes);
+  // console.log('themes', themes);
 
   // For each theme, get matching state packages
   const themedSections = themes.map(theme => {
@@ -195,12 +180,15 @@ const ListingPage = () => {
   const filteredThemedSections = themedSections.filter(
     section => section.trips && section.trips.length > 0
   );
-  console.log('filteredThemedSections', filteredThemedSections);
+  // console.log('filteredThemedSections', filteredThemedSections);
 
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <ListingPageHeroBanner title={currentDemand?.title} />
+      <ListingPageHeroBanner
+        title={currentDemand?.title}
+        images={currentDemand?.images?.map(img => img.name)}
+      />
 
       <TravelPerfection />
 

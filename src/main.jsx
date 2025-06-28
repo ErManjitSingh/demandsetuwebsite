@@ -12,17 +12,38 @@
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from '@material-tailwind/react';
 import '../public/css/tailwind.css';
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+import { Toaster } from 'react-hot-toast';
+
+import App from './App';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    </BrowserRouter>
+    <Provider store={store}>
+      <BrowserRouter>
+        <ThemeProvider>
+          <>
+            <Toaster
+              position="top-center"
+              toastOptions={{
+                style: {
+                  fontWeight: 'semibold',
+                  fontFamily: 'inherit',
+                  borderRadius: '8px',
+                  fontSize: '1.1rem',
+                  padding: '1rem',
+                  boxShadow: '0 4px 14px 0 rgba(0,0,0,0.10)',
+                },
+              }}
+            />
+            <App />
+          </>
+        </ThemeProvider>
+      </BrowserRouter>
+    </Provider>
   </React.StrictMode>
 );

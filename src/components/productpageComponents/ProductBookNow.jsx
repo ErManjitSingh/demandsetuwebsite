@@ -1,6 +1,66 @@
 import { Binoculars, CarTaxiFront, Hotel, Utensils } from 'lucide-react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useEffect, useRef } from 'react';
+import { setSelectedCab } from '../../store/cabSlice';
 
-const ProductBookNow = ({ containerClassName = '' }) => {
+function formatINR(num) {
+  if (typeof num !== 'number') return num;
+  return 'INR ' + num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+
+const ProductBookNow = ({ containerClassName = '', packageData }) => {
+  const dispatch = useDispatch();
+  // Get website price from packageData
+  const websitePrice = packageData?.finalCosting?.finalPrices?.website || 68550; // fallback to static
+  const transportCost = Number(packageData?.finalCosting?.breakdown?.transportCost) || 0;
+
+  // Redux: get selected cab and date
+  const selectedCab = useSelector(state => state.cab.selectedCab);
+  const selectedDate = useSelector(state => state.cab.selectedDate);
+
+  // Get all cabs from packageData for default selection logic
+  const selectedCabs = packageData?.cabs?.travelPrices?.selectedCabs || {};
+  const allCabs = Object.entries(selectedCabs).flatMap(([cabType, cabs]) =>
+    cabs.map(cab => ({ ...cab, cabType }))
+  );
+
+  // Helper to get cab price based on selected date
+  function getCabPrice(cab, date) {
+    if (!cab || !cab.prices) return 0;
+    if (!date) return Number(cab.prices.onSeasonPrice) || 0;
+    // Check if date is in onSeason or offSeason
+    const onSeason = cab.seasonDates?.onSeason || [];
+    const offSeason = cab.seasonDates?.offSeason || [];
+    if (onSeason.includes(date)) return Number(cab.prices.onSeasonPrice) || 0;
+    if (offSeason.includes(date)) return Number(cab.prices.offSeasonPrice) || 0;
+    // Default to onSeason price
+    return Number(cab.prices.onSeasonPrice) || 0;
+  }
+
+  // On first render, if selectedCab is not set, try to match transportCost
+  const didAutoSelect = useRef(false);
+  useEffect(() => {
+    if (!selectedCab && allCabs.length > 0 && !didAutoSelect.current) {
+      // Try to find a cab whose price matches transportCost for today
+      const today = new Date().toISOString().split('T')[0];
+      const matchCab = allCabs.find(cab => {
+        const price = getCabPrice(cab, today);
+        return price === transportCost;
+      });
+      if (matchCab) {
+        dispatch(setSelectedCab({ cab: matchCab, date: today }));
+        didAutoSelect.current = true;
+      }
+    }
+  }, [selectedCab, allCabs, transportCost, dispatch]);
+
+  // Calculate UI-only adjusted total
+  const cabPrice = selectedCab ? getCabPrice(selectedCab, selectedDate) : 0;
+  // Remove backend transport cost, add selected cab price
+  const adjustedTotal = websitePrice - transportCost + cabPrice;
+  const strikedPrice = Math.round(adjustedTotal * 1.3);
+  const saveAmount = strikedPrice - adjustedTotal;
+
   return (
     <div
       className={`w-full bg-gray-50 rounded-lg shadow-lg p-4 sm:p-6 md:p-8 my-8 ${containerClassName}`}
@@ -9,29 +69,14 @@ const ProductBookNow = ({ containerClassName = '' }) => {
         <div className="w-full">
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 mb-4">
             <span className="text-gray-500 line-through text-base md:text-lg font-semibold">
-              INR 1,24,761
+              {formatINR(strikedPrice)}
             </span>
-            <span className="text-orange-500 text-base md:text-lg font-bold">10% OFF</span>
-            <span className="flex items-center text-orange-500 text-base md:text-lg font-bold sm:ml-4">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 mr-1"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 17.75l-6.172 3.247 1.179-6.873L2 9.753l6.908-1.004L12 2.75l3.092 6.001L22 9.753l-5.007 4.371 1.179 6.873z"
-                />
-              </svg>
-              4.7 rating
+            <span className="text-orange-500 text-base md:text-lg font-bold">
+              {Math.round((1 - adjustedTotal / strikedPrice) * 100)}% OFF
             </span>
           </div>
           <div className="text-xl md:text-2xl font-bold text-orange-500 mb-4">
-            INR 68,550{' '}
+            {formatINR(adjustedTotal)}{' '}
             <span className="text-base md:text-xl font-normal text-black">Per Adult</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 md:flex md:flex-wrap md:items-center text-base md:text-lg font-medium mb-4">
@@ -57,18 +102,20 @@ const ProductBookNow = ({ containerClassName = '' }) => {
       {/* add the form below this  */}
       <form className="w-full bg-white rounded-lg p-4 flex flex-col gap-4 shadow-md mt-4">
         <div className="text-lg md:text-xl font-semibold text-orange-600 mb-2">
-          Escape to Dubai | Flights Inclusive Deal
+          Escape to {packageData.package?.packageName || 'Package'} | Flights Inclusive Deal
         </div>
         <div className="text-2xl md:text-3xl font-bold text-orange-500 mb-1">
-          INR 68,550
+          {formatINR(adjustedTotal)}
           <span className="text-base md:text-xl font-normal text-black line-through ml-2">
-            INR 1,24,761
+            {formatINR(strikedPrice)}
           </span>
-          <span className="text-xs md:text-sm text-green-700 ml-2">SAVE INR 56,211</span>
+          <span className="text-xs md:text-sm text-green-700 ml-2">
+            SAVE {formatINR(saveAmount)}
+          </span>
         </div>
         <div className="flex items-center gap-2 mb-2">
           <span className="bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded">
-            upto 20% off
+            upto {Math.round((1 - adjustedTotal / strikedPrice) * 100)}% off
           </span>
         </div>
         <div className="flex flex-col gap-3">

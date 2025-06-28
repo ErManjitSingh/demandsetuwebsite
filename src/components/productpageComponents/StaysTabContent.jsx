@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { Hotel } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setSelectedHotel } from '../../store/hotelSlice';
+
+import ChangeHotelModal from './ChangeHotelModal';
 
 function groupStaysByHotelAndConsecutiveDays(staysData) {
   if (!staysData || Object.keys(staysData).length === 0) return [];
@@ -49,14 +53,34 @@ function capitalizeWords(str) {
   return str.replace(/\b\w/g, c => c.toUpperCase());
 }
 
-const StaysTabContent = ({ staysData }) => {
+// Accept stayCities as a prop (from itineraryDays)
+const StaysTabContent = ({ staysData, stayCities }) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalCity, setModalCity] = useState('');
+  const dispatch = useDispatch();
+  const selectedHotels = useSelector(state => state.hotel.selectedHotels);
+
   const groups = groupStaysByHotelAndConsecutiveDays(staysData);
+
+  const handleOpenModal = city => {
+    setModalCity(city);
+    setModalOpen(true);
+  };
+  const handleCloseModal = () => setModalOpen(false);
+  const handleHotelSelect = hotel => {
+    if (modalCity) {
+      dispatch(setSelectedHotel({ city: modalCity, hotel }));
+    }
+    setModalOpen(false);
+  };
 
   return (
     <div className="w-full my-6 p-6 bg-gray-50 rounded-lg">
       <h2 className="text-3xl font-bold text-orange-500 mb-4">Stays</h2>
       <div className="flex flex-col gap-8">
         {groups.map((group, idx) => {
+          // Get the city for this group from stayCities (itineraryDays)
+          const city = (stayCities && stayCities[group.days[0]]?.selectedItinerary?.cityName) || '';
           const uniqueRoomNames = [
             ...new Set(group.stays.map(s => s.roomName).filter(Boolean)),
           ].map(capitalizeWords);
@@ -65,6 +89,11 @@ const StaysTabContent = ({ staysData }) => {
           const endDay = group.days[group.days.length - 1] + 1;
           const dayLabel =
             group.days.length === 1 ? `DAY ${startDay}` : `DAY ${startDay} - ${endDay}`;
+
+          // Use selected hotel from Redux if available
+          const selectedHotel = city && selectedHotels[city] ? selectedHotels[city] : null;
+          const hotelToShow = selectedHotel || group;
+
           return (
             <div
               key={idx}
@@ -77,25 +106,27 @@ const StaysTabContent = ({ staysData }) => {
                     {dayLabel}
                   </span>
                   {/* Optionally, add date range if available */}
-                  {group.checkIn && group.checkOut && (
+                  {hotelToShow.checkIn && hotelToShow.checkOut && (
                     <span className="bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full">
-                      {group.checkIn} - {group.checkOut}
+                      {hotelToShow.checkIn} - {hotelToShow.checkOut}
                     </span>
                   )}
                 </div>
                 <img
-                  src={group.images[0]}
-                  alt={capitalizeWords(group.hotelName)}
+                  src={hotelToShow.images?.[0] || hotelToShow.photosAndVideos?.images?.[0]}
+                  alt={capitalizeWords(
+                    hotelToShow.hotelName || hotelToShow.basicInfo?.propertyName
+                  )}
                   className="w-full h-40 md:h-44 object-cover rounded-lg border border-orange-200 mb-2"
                 />
                 <div className="flex items-center gap-1 mt-1">
                   <span className="bg-black/80 text-white text-xs px-2 py-1 rounded flex items-center gap-1">
                     <span className="mr-1">★</span>
-                    {group.rating || 'N/A'}
+                    {hotelToShow.rating || hotelToShow.basicInfo?.hotelStarRating || 'N/A'}
                   </span>
                 </div>
                 <div className="text-base font-semibold text-center mt-2">
-                  {capitalizeWords(group.hotelName)}
+                  {capitalizeWords(hotelToShow.hotelName || hotelToShow.basicInfo?.propertyName)}
                 </div>
               </div>
               {/* Right: Details */}
@@ -103,28 +134,40 @@ const StaysTabContent = ({ staysData }) => {
                 <div className="flex items-center gap-2 mb-2">
                   <Hotel className="text-orange-500 w-5 h-5" />
                   <span className="text-lg font-semibold text-gray-800">
-                    {capitalizeWords(group.propertyName)}
+                    {capitalizeWords(
+                      hotelToShow.propertyName || hotelToShow.basicInfo?.propertyName
+                    )}
                   </span>
                 </div>
                 {/* Check-in/out, nights, etc. */}
-                {/* You can add more info here if available */}
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {group.checkIn && (
-                    <span className="text-sm text-gray-600">Check In: {group.checkIn}</span>
+                  {hotelToShow.checkIn && (
+                    <span className="text-sm text-gray-600">Check In: {hotelToShow.checkIn}</span>
                   )}
-                  {group.days.length > 0 && (
-                    <span className="text-sm text-gray-600">{group.days.length}N</span>
+                  {hotelToShow.days?.length > 0 && (
+                    <span className="text-sm text-gray-600">{hotelToShow.days.length}N</span>
                   )}
-                  {group.checkOut && (
-                    <span className="text-sm text-gray-600">Check Out: {group.checkOut}</span>
+                  {hotelToShow.checkOut && (
+                    <span className="text-sm text-gray-600">Check Out: {hotelToShow.checkOut}</span>
                   )}
                 </div>
                 {/* Meal Plan */}
                 {uniqueMeals.length > 0 && (
-                  <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded px-3 py-2 mb-2">
+                  <div className="flex flex-row flex-wrap items-center gap-2 bg-green-50 border border-green-200 rounded px-3 py-2 mb-2">
                     <span className="font-semibold text-gray-700">Meal Plan:</span>
                     <span className="text-green-500 font-semibold">{uniqueMeals.join(', ')}</span>
-                    <span className="ml-2 text-green-500">✔ Included</span>
+                    <span className="text-green-500 font-semibold flex items-center gap-1">
+                      <svg
+                        className="w-4 h-4 inline-block"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                      Included
+                    </span>
                   </div>
                 )}
                 {/* Room Type */}
@@ -136,9 +179,12 @@ const StaysTabContent = ({ staysData }) => {
                     </span>
                   </div>
                 )}
-                {/* Change hotel/room buttons (optional, not functional) */}
+                {/* Change hotel/room buttons */}
                 <div className="flex gap-2 mt-2">
-                  <button className="bg-orange-500 text-white font-semibold px-3 py-1 rounded hover:bg-orange-600 transition">
+                  <button
+                    className="bg-orange-500  text-white font-semibold px-3 py-1 rounded hover:bg-orange-600 transition"
+                    onClick={() => handleOpenModal(city)}
+                  >
                     CHANGE HOTEL
                   </button>
                   <button className="bg-gray-50 text-orange-500 font-semibold px-3 py-1 rounded hover:bg-orange-200 transition">
@@ -150,6 +196,12 @@ const StaysTabContent = ({ staysData }) => {
           );
         })}
       </div>
+      <ChangeHotelModal
+        open={modalOpen}
+        onClose={handleCloseModal}
+        city={modalCity}
+        onHotelSelect={handleHotelSelect}
+      />
     </div>
   );
 };

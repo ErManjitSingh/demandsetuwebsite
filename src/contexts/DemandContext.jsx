@@ -30,7 +30,7 @@ export const DemandProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const result = await fetchPackages();
-      console.log('allpackages', result);
+      // console.log('allpackages', result);
       setPackages(result);
     } catch (err) {
       setError(err.message);
@@ -48,7 +48,7 @@ export const DemandProvider = ({ children }) => {
       const result = await fetchDemandsAPI();
       // Extract the data array from the response
       if (result.success && result.data) {
-        console.log('allDemands', result.data);
+        // console.log('allDemands', result.data);
         setDemands(result.data);
         setPagination(result.pagination);
       } else {

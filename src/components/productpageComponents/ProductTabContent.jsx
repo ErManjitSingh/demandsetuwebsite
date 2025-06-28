@@ -12,14 +12,14 @@ const ProductTabContent = ({ tab, packageData }) => {
   const itineraryData = packageData.package.itineraryDays || [];
   const staysData = packageData.hotels ? Object.values(packageData.hotels) : [];
   const flightsData = packageData.flights || [];
-  const transferData = packageData.transfers || [];
+  const transferData = packageData.cabs || [];
   const activitiesData = packageData.activities || [];
 
   if (tab === 'Itinerary') {
-    return <ItineraryTabContent itineraryData={itineraryData} />;
+    return <ItineraryTabContent packageData={packageData} />;
   }
   if (tab === 'Stays') {
-    return <StaysTabContent staysData={staysData} />;
+    return <StaysTabContent staysData={staysData} stayCities={itineraryData} />;
   }
   if (tab === 'Flights') {
     return <FlightsTabContent flightsData={flightsData} />;

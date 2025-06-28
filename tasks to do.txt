@@ -31,3 +31,8 @@ made product book now components which scrolls when we scroll till it reaches fa
 add the itineray,activites,flights,stays,transfer when we click on one of them then it should display the data related to that particular product 
 
 also for itineray make accordian style day1 and day2 components 
+
+
+================
+
+the packagedata hotels data have a cityname in them when we click on the change hotel it should hit /get-packagemaker-hotels-by-city/:cityName hit this api and return the hotels for that city so that th user can change them and then when the user books the paackage it should send the data which the user selected to the other api which will create the package for the user and send them the details about the package in pdf format

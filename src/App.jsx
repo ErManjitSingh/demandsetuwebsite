@@ -7,6 +7,7 @@ import ListingPage from './pages/listingPage/ListingPage';
 import ProductPage from './pages/productPage/ProductPage';
 import './index.css';
 
+
 function App() {
   const { pathname } = useLocation();
 
