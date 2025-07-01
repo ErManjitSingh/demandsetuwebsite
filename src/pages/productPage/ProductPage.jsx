@@ -14,6 +14,7 @@ import ProductCarousel from '../../components/productpageComponents/ProductCarou
 import ProductTabs from '../../components/productpageComponents/ProductTabs';
 import ProductTabContent from '../../components/productpageComponents/ProductTabContent';
 import Loader from '../../components/Loader';
+import { clearAllSelectedHotels } from '@/store/hotelSlice';
 
 const ProductPage = () => {
   const { packageId } = useParams();
@@ -40,6 +41,7 @@ const ProductPage = () => {
   }, [packageId]);
 
   useEffect(() => {
+    dispatch(clearAllSelectedHotels());
     dispatch(clearSelectedCab());
   }, [packageId, dispatch]);
 

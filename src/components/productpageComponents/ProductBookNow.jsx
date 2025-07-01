@@ -93,11 +93,14 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
     const city = place.placeCover;
     const nights = place.nights ? Number(place.nights) : 1;
     const normalizedCity = city.toLowerCase().trim();
-    // Get the selected hotelId for this city
-    const hotelId = selectedHotelIds[city] || selectedHotelIds[normalizedCity];
-    // Get the selected room and meal plan for this city/hotelId
-    const selectedRoom = hotelId && selectedRooms[city]?.[hotelId];
-    const selectedMealPlan = hotelId && selectedMealPlans[city]?.[hotelId];
+
+    // console.log('selectedHotelIds keys:', Object.keys(selectedHotelIds));
+    // console.log('selectedRooms keys:', Object.keys(selectedRooms));
+    // console.log('Looking up city:', normalizedCity);
+    // Always use normalizedCity for lookups
+    const hotelId = selectedHotelIds[normalizedCity];
+    const selectedRoom = hotelId && selectedRooms[normalizedCity]?.[hotelId];
+    const selectedMealPlan = hotelId && selectedMealPlans[normalizedCity]?.[hotelId];
     if (selectedRoom) {
       anyHotelChanged = true;
       const backendPrice = getBackendRoomPriceForCity(city);

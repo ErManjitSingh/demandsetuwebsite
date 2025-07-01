@@ -1,16 +1,1 @@
-for package 6856b57ffab035a2284bb4c6 Manali 4N/5D
-
-"hotelCost": 12500,
-            "transportCost": "16500",
-            "activitiesTotalCost": 0,
-            "sedanCost": 0
-
-            works good for hotelCost
-
-
-
-for package 68594221a6bc77c07a97fd68 [HPSM01S]Shimla-Manali 5N/6D
-
-
-
-            
+like for all packages it works like i checked it for last hotel on the last days only and it gives the correct price but for this package 685a4181a4d422db4b560535 it increases the price 

@@ -20,6 +20,7 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
   const selectedRooms = useSelector(state => state.hotel.selectedRooms) || {};
   const selectedMealPlans = useSelector(state => state.hotel.selectedMealPlans) || {};
   const dispatch = useDispatch();
+  const normalizedCity = city ? city.toLowerCase().trim() : '';
 
   console.log('selectedDate', selectedDate);
 
@@ -111,7 +112,7 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                         <div className="font-semibold text-orange-500 mb-1 ">Rooms & Prices</div>
                         {hotel.rooms.data.map((room, rIdx) => {
                           const isRoomSelected =
-                            selectedRooms[city]?.[hotelId]?.roomName === room.roomName;
+                            selectedRooms[normalizedCity]?.[hotelId]?.roomName === room.roomName;
                           return (
                             <div
                               key={rIdx}
@@ -121,8 +122,14 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                                   : 'border-orange-100'
                               }`}
                               onClick={() => {
-                                dispatch(setSelectedRoom({ city, hotelId, room }));
-                                dispatch(setSelectedMealPlan({ city, hotelId, mealPlan: null }));
+                                dispatch(setSelectedRoom({ city: normalizedCity, hotelId, room }));
+                                dispatch(
+                                  setSelectedMealPlan({
+                                    city: normalizedCity,
+                                    hotelId,
+                                    mealPlan: null,
+                                  })
+                                );
                               }}
                             >
                               {/* Room Image or Placeholder */}
@@ -182,7 +189,7 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                                       {mealPlanOptions.map(({ plan, price, isBase }) => {
                                         const isSelected =
                                           isRoomSelected &&
-                                          selectedMealPlans[city]?.[hotelId] === plan;
+                                          selectedMealPlans[normalizedCity]?.[hotelId] === plan;
                                         return (
                                           <div
                                             key={plan}
@@ -194,10 +201,16 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                                             style={{ minHeight: '36px' }}
                                             onClick={e => {
                                               e.stopPropagation();
-                                              dispatch(setSelectedRoom({ city, hotelId, room }));
+                                              dispatch(
+                                                setSelectedRoom({
+                                                  city: normalizedCity,
+                                                  hotelId,
+                                                  room,
+                                                })
+                                              );
                                               dispatch(
                                                 setSelectedMealPlan({
-                                                  city,
+                                                  city: normalizedCity,
                                                   hotelId,
                                                   mealPlan: plan,
                                                 })
@@ -232,12 +245,16 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                     <button
                       className="mt-4 bg-orange-500 text-white font-semibold px-4 py-2 rounded hover:bg-orange-600 transition self-start disabled:opacity-50"
                       disabled={
-                        !selectedRooms[city]?.[hotelId] || !selectedMealPlans[city]?.[hotelId]
+                        !selectedRooms[normalizedCity]?.[hotelId] ||
+                        !selectedMealPlans[normalizedCity]?.[hotelId]
                       }
                       onClick={() => {
-                        if (selectedRooms[city]?.[hotelId] && selectedMealPlans[city]?.[hotelId]) {
-                          const selectedRoom = selectedRooms[city][hotelId];
-                          const selectedMealPlan = selectedMealPlans[city][hotelId];
+                        if (
+                          selectedRooms[normalizedCity]?.[hotelId] &&
+                          selectedMealPlans[normalizedCity]?.[hotelId]
+                        ) {
+                          const selectedRoom = selectedRooms[normalizedCity][hotelId];
+                          const selectedMealPlan = selectedMealPlans[normalizedCity][hotelId];
                           const { price, isBase } = getRoomPrice(
                             hotel,
                             selectedRoom.roomName,
@@ -253,7 +270,7 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                           // Store the price in the selectedRoom object in Redux
                           dispatch(
                             setSelectedRoom({
-                              city,
+                              city: normalizedCity,
                               hotelId,
                               room: { ...selectedRoom, price: numericPrice },
                             })

@@ -14,35 +14,39 @@ const hotelSlice = createSlice({
   reducers: {
     setSelectedHotel: (state, action) => {
       const { city, hotel } = action.payload;
-      state.selectedHotels[city] = hotel;
+      const normalizedCity = city.toLowerCase().trim();
+      state.selectedHotels[normalizedCity] = hotel;
     },
     setSelectedRoom: (state, action) => {
       const { city, hotelId, room } = action.payload;
+      const normalizedCity = city.toLowerCase().trim();
       state.selectedHotelIds = {
         ...state.selectedHotelIds,
-        [city]: hotelId,
+        [normalizedCity]: hotelId,
       };
       state.selectedRooms = {
         ...state.selectedRooms,
-        [city]: {
+        [normalizedCity]: {
           [hotelId]: room,
         },
       };
     },
     setSelectedMealPlan: (state, action) => {
       const { city, hotelId, mealPlan } = action.payload;
+      const normalizedCity = city.toLowerCase().trim();
       state.selectedMealPlans = {
         ...state.selectedMealPlans,
-        [city]: {
+        [normalizedCity]: {
           [hotelId]: mealPlan,
         },
       };
     },
     clearSelectedHotel: (state, action) => {
       const { city } = action.payload;
-      delete state.selectedHotels[city];
-      delete state.selectedRooms[city];
-      delete state.selectedMealPlans[city];
+      const normalizedCity = city.toLowerCase().trim();
+      delete state.selectedHotels[normalizedCity];
+      delete state.selectedRooms[normalizedCity];
+      delete state.selectedMealPlans[normalizedCity];
     },
     clearAllSelectedHotels: state => {
       state.selectedHotels = {};

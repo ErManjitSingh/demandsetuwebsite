@@ -83,8 +83,10 @@ const StaysTabContent = ({ staysData, stayCities }) => {
         {groups.map((group, idx) => {
           // Get the city for this group from stayCities (itineraryDays)
           const city = (stayCities && stayCities[group.days[0]]?.selectedItinerary?.cityName) || '';
+          const normalizedCity = city.toLowerCase().trim();
           // Use selected hotel from Redux if available
-          const selectedHotel = city && selectedHotels[city] ? selectedHotels[city] : null;
+          const selectedHotel =
+            city && selectedHotels[normalizedCity] ? selectedHotels[normalizedCity] : null;
           const hotelToShow = selectedHotel || group;
 
           // Get selected room and meal plan from Redux if available
@@ -92,17 +94,18 @@ const StaysTabContent = ({ staysData, stayCities }) => {
           let selectedMealPlan = null;
           if (
             selectedHotel &&
-            selectedRooms[city] &&
-            selectedRooms[city][selectedHotel.basicInfo?.propertyName]
+            selectedRooms[normalizedCity] &&
+            selectedRooms[normalizedCity][selectedHotel.basicInfo?.propertyName]
           ) {
-            selectedRoom = selectedRooms[city][selectedHotel.basicInfo?.propertyName];
+            selectedRoom = selectedRooms[normalizedCity][selectedHotel.basicInfo?.propertyName];
           }
           if (
             selectedHotel &&
-            selectedMealPlans[city] &&
-            selectedMealPlans[city][selectedHotel.basicInfo?.propertyName]
+            selectedMealPlans[normalizedCity] &&
+            selectedMealPlans[normalizedCity][selectedHotel.basicInfo?.propertyName]
           ) {
-            selectedMealPlan = selectedMealPlans[city][selectedHotel.basicInfo?.propertyName];
+            selectedMealPlan =
+              selectedMealPlans[normalizedCity][selectedHotel.basicInfo?.propertyName];
           }
 
           // Room and meal display logic

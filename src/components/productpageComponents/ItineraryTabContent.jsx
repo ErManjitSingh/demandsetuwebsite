@@ -57,11 +57,26 @@ function groupStaysByHotelAndConsecutiveDays(staysData) {
   return groups;
 }
 
+const cabTypeColor = type => {
+  switch (type) {
+    case 'Sedan':
+      return 'bg-orange-100 text-orange-500';
+    case 'SUV':
+      return 'bg-blue-100 text-blue-500';
+    case 'Traveller':
+      return 'bg-green-100 text-green-500';
+    default:
+      return 'bg-gray-100 text-gray-500';
+  }
+};
+
 const ItineraryTabContent = ({ packageData }) => {
   const itineraryData = packageData.package.itineraryDays || [];
   const staysData = packageData.hotels || {};
   const cabs = packageData.cabs || {};
   const selectedHotels = useSelector(state => state.hotel.selectedHotels);
+  const selectedRooms = useSelector(state => state.hotel.selectedRooms);
+  const selectedMealPlans = useSelector(state => state.hotel.selectedMealPlans);
   const selectedCab = useSelector(state => state.cab.selectedCab);
 
   // Group stays by hotel and consecutive days
@@ -92,8 +107,27 @@ const ItineraryTabContent = ({ packageData }) => {
   const items = (itineraryData || []).map(day => {
     const hotelGroup = getHotelGroupForDay(day.day);
     const city = getCityForDay(day.day);
+    const normalizedCity = city.toLowerCase().trim();
     // Use selected hotel from Redux if available for this city
-    const selectedHotel = city && selectedHotels[city] ? selectedHotels[city] : null;
+    const selectedHotel =
+      city && selectedHotels[normalizedCity] ? selectedHotels[normalizedCity] : null;
+    // Get selected room and meal plan from Redux if available
+    let selectedRoom = null;
+    let selectedMealPlan = null;
+    if (
+      selectedHotel &&
+      selectedRooms[normalizedCity] &&
+      selectedRooms[normalizedCity][selectedHotel.basicInfo?.propertyName]
+    ) {
+      selectedRoom = selectedRooms[normalizedCity][selectedHotel.basicInfo?.propertyName];
+    }
+    if (
+      selectedHotel &&
+      selectedMealPlans[normalizedCity] &&
+      selectedMealPlans[normalizedCity][selectedHotel.basicInfo?.propertyName]
+    ) {
+      selectedMealPlan = selectedMealPlans[normalizedCity][selectedHotel.basicInfo?.propertyName];
+    }
     // Use selected cab from Redux if available
     const cabToShow = day.day === 1 ? selectedCab || firstCab : null;
     // Compose hotel data to show
@@ -108,6 +142,8 @@ const ItineraryTabContent = ({ packageData }) => {
           days: hotelGroup?.days || [],
           stays: hotelGroup?.stays || [],
           basicInfo: selectedHotel.basicInfo,
+          selectedRoom,
+          selectedMealPlan,
         }
       : hotelGroup;
     const title = `Day ${day.day}${
@@ -133,7 +169,9 @@ const ItineraryTabContent = ({ packageData }) => {
             </div>
             <div className="md:w-3/4 w-full flex flex-col justify-center gap-2 min-w-0">
               <div
-                className={`px-3 py-1 rounded-full text-lg font-semibold w-fit bg-orange-100 text-orange-500`}
+                className={`px-3 py-1 rounded-full text-lg font-semibold w-fit ${cabTypeColor(
+                  cabToShow.cabType
+                )}`}
               >
                 {cabToShow.cabType}
               </div>
@@ -223,11 +261,13 @@ const ItineraryTabContent = ({ packageData }) => {
               </div>
 
               {/* Meal Plan */}
-              {hotelToShow.stays?.length > 0 && (
+              {(hotelToShow.selectedMealPlan || hotelToShow.stays?.length > 0) && (
                 <div className="flex flex-row flex-wrap items-center gap-2 bg-green-50 border border-green-200 rounded px-3 py-2 mb-2">
                   <span className="font-semibold text-gray-700">Meal Plan:</span>
                   <span className="text-green-500 font-semibold">
-                    {[...new Set(hotelToShow.stays.map(s => s.meal).filter(Boolean))].join(', ')}
+                    {hotelToShow.selectedMealPlan
+                      ? hotelToShow.selectedMealPlan
+                      : [...new Set(hotelToShow.stays.map(s => s.meal).filter(Boolean))].join(', ')}
                   </span>
                   <span className="text-green-500 font-semibold flex items-center gap-1">
                     <svg
@@ -245,13 +285,15 @@ const ItineraryTabContent = ({ packageData }) => {
               )}
 
               {/* Room Type */}
-              {hotelToShow.stays?.length > 0 && (
+              {(hotelToShow.selectedRoom || hotelToShow.stays?.length > 0) && (
                 <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded px-3 py-2 mb-2">
                   <span className="font-semibold text-gray-700">Room Type:</span>
                   <span className="text-gray-800 font-semibold break-words">
-                    {[...new Set(hotelToShow.stays.map(s => s.roomName).filter(Boolean))]
-                      .map(capitalizeWords)
-                      .join(', ')}
+                    {hotelToShow.selectedRoom
+                      ? capitalizeWords(hotelToShow.selectedRoom.roomName)
+                      : [...new Set(hotelToShow.stays.map(s => s.roomName).filter(Boolean))]
+                          .map(capitalizeWords)
+                          .join(', ')}
                   </span>
                 </div>
               )}
