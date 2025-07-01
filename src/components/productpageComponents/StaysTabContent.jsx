@@ -59,6 +59,8 @@ const StaysTabContent = ({ staysData, stayCities }) => {
   const [modalCity, setModalCity] = useState('');
   const dispatch = useDispatch();
   const selectedHotels = useSelector(state => state.hotel.selectedHotels);
+  const selectedRooms = useSelector(state => state.hotel.selectedRooms);
+  const selectedMealPlans = useSelector(state => state.hotel.selectedMealPlans);
 
   const groups = groupStaysByHotelAndConsecutiveDays(staysData);
 
@@ -81,18 +83,45 @@ const StaysTabContent = ({ staysData, stayCities }) => {
         {groups.map((group, idx) => {
           // Get the city for this group from stayCities (itineraryDays)
           const city = (stayCities && stayCities[group.days[0]]?.selectedItinerary?.cityName) || '';
-          const uniqueRoomNames = [
-            ...new Set(group.stays.map(s => s.roomName).filter(Boolean)),
-          ].map(capitalizeWords);
-          const uniqueMeals = [...new Set(group.stays.map(s => s.meal).filter(Boolean))];
+          // Use selected hotel from Redux if available
+          const selectedHotel = city && selectedHotels[city] ? selectedHotels[city] : null;
+          const hotelToShow = selectedHotel || group;
+
+          // Get selected room and meal plan from Redux if available
+          let selectedRoom = null;
+          let selectedMealPlan = null;
+          if (
+            selectedHotel &&
+            selectedRooms[city] &&
+            selectedRooms[city][selectedHotel.basicInfo?.propertyName]
+          ) {
+            selectedRoom = selectedRooms[city][selectedHotel.basicInfo?.propertyName];
+          }
+          if (
+            selectedHotel &&
+            selectedMealPlans[city] &&
+            selectedMealPlans[city][selectedHotel.basicInfo?.propertyName]
+          ) {
+            selectedMealPlan = selectedMealPlans[city][selectedHotel.basicInfo?.propertyName];
+          }
+
+          // Room and meal display logic
+          let uniqueRoomNames = [];
+          let uniqueMeals = [];
+          if (selectedRoom) {
+            uniqueRoomNames = [capitalizeWords(selectedRoom.roomName)];
+            uniqueMeals = [selectedMealPlan || selectedRoom.mealOption || selectedRoom.meal || ''];
+          } else {
+            uniqueRoomNames = [...new Set(group.stays.map(s => s.roomName).filter(Boolean))].map(
+              capitalizeWords
+            );
+            uniqueMeals = [...new Set(group.stays.map(s => s.meal).filter(Boolean))];
+          }
+
           const startDay = group.days[0] + 1;
           const endDay = group.days[group.days.length - 1] + 1;
           const dayLabel =
             group.days.length === 1 ? `DAY ${startDay}` : `DAY ${startDay} - ${endDay}`;
-
-          // Use selected hotel from Redux if available
-          const selectedHotel = city && selectedHotels[city] ? selectedHotels[city] : null;
-          const hotelToShow = selectedHotel || group;
 
           return (
             <div

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { fetchPackageById } from '../../services/apiPackages';
+import { clearSelectedCab } from '@/store/cabSlice';
 
 import RelatedPackages from '../../components/RelatedPackages';
 import ProductPageHeroBanner from '../../components/productpageComponents/ProductPageHeroBanner';
@@ -14,13 +16,14 @@ import ProductTabContent from '../../components/productpageComponents/ProductTab
 import Loader from '../../components/Loader';
 
 const ProductPage = () => {
+  const { packageId } = useParams();
   const [activeTab, setActiveTab] = useState('Itinerary');
   const tabLabels = ['Itinerary', 'Activities', 'Flights', 'Stays', 'Transfer'];
-  
-  const { packageId } = useParams();
+
   const [packageData, setPackageData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const getPackage = async () => {
@@ -35,6 +38,10 @@ const ProductPage = () => {
     };
     getPackage();
   }, [packageId]);
+
+  useEffect(() => {
+    dispatch(clearSelectedCab());
+  }, [packageId, dispatch]);
 
   if (loading) return <Loader />;
 

@@ -14,6 +14,7 @@ const ProductTabContent = ({ tab, packageData }) => {
   const flightsData = packageData.flights || [];
   const transferData = packageData.cabs || [];
   const activitiesData = packageData.activities || [];
+  const transportCost = packageData?.finalCosting?.breakdown?.transportCost || 0;
 
   if (tab === 'Itinerary') {
     return <ItineraryTabContent packageData={packageData} />;
@@ -25,7 +26,7 @@ const ProductTabContent = ({ tab, packageData }) => {
     return <FlightsTabContent flightsData={flightsData} />;
   }
   if (tab === 'Transfer') {
-    return <TransfersTabContent transferData={transferData} />;
+    return <TransfersTabContent transferData={transferData} transportCost={transportCost} />;
   }
   if (tab === 'Activities') {
     return <ActivitiesTabContent activitiesData={activitiesData} />;

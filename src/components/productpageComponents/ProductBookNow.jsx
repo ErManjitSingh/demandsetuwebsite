@@ -13,10 +13,15 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
   // Get website price from packageData
   const websitePrice = packageData?.finalCosting?.finalPrices?.website || 68550; // fallback to static
   const transportCost = Number(packageData?.finalCosting?.breakdown?.transportCost) || 0;
+  const orginalHotelCost = Number(packageData?.finalCosting?.breakdown?.hotelCost) || 0;
 
   // Redux: get selected cab and date
   const selectedCab = useSelector(state => state.cab.selectedCab);
   const selectedDate = useSelector(state => state.cab.selectedDate);
+  const selectedRooms = useSelector(state => state.hotel.selectedRooms);
+  const selectedMealPlans = useSelector(state => state.hotel.selectedMealPlans);
+  const selectedHotels = useSelector(state => state.hotel.selectedHotels);
+  const selectedHotelIds = useSelector(state => state.hotel.selectedHotelIds);
 
   // Get all cabs from packageData for default selection logic
   const selectedCabs = packageData?.cabs?.travelPrices?.selectedCabs || {};
@@ -54,12 +59,72 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
     }
   }, [selectedCab, allCabs, transportCost, dispatch]);
 
-  // Calculate UI-only adjusted total
-  const cabPrice = selectedCab ? getCabPrice(selectedCab, selectedDate) : 0;
-  // Remove backend transport cost, add selected cab price
-  const adjustedTotal = websitePrice - transportCost + cabPrice;
+  // Helper to get backend room price for a city (sum for all days in that city)
+  function getBackendRoomPriceForCity(city) {
+    const itineraryDays = packageData.package?.itineraryDays || [];
+    const hotelsData = packageData.hotels || {};
+    // Find all days for this city
+    const daysForCity = itineraryDays
+      .map((day, idx) => ({ ...day, idx }))
+      .filter(
+        day => day.selectedItinerary?.cityName?.toLowerCase().trim() === city.toLowerCase().trim()
+      );
+    let total = 0;
+    daysForCity.forEach(day => {
+      const stay = hotelsData[day.idx + 1] || hotelsData[day.idx]; // hotels keys may be 1-based or 0-based
+      if (stay && stay.roomInfo && stay.roomInfo.price) {
+        total += Number(stay.roomInfo.price);
+      }
+    });
+    return total;
+  }
+
+  function getRoomPrice(room, mealPlan) {
+    if (!room) return 0;
+    // If you have meal plan-based pricing, adjust here
+    return Number(room.price) || 0;
+  }
+
+  // Calculate the adjustment for hotel/room changes
+  let hotelAdjustment = 0;
+  let anyHotelChanged = false;
+  const places = packageData?.package?.packagePlaces || [];
+  places.forEach(place => {
+    const city = place.placeCover;
+    const nights = place.nights ? Number(place.nights) : 1;
+    const normalizedCity = city.toLowerCase().trim();
+    // Get the selected hotelId for this city
+    const hotelId = selectedHotelIds[city] || selectedHotelIds[normalizedCity];
+    // Get the selected room and meal plan for this city/hotelId
+    const selectedRoom = hotelId && selectedRooms[city]?.[hotelId];
+    const selectedMealPlan = hotelId && selectedMealPlans[city]?.[hotelId];
+    if (selectedRoom) {
+      anyHotelChanged = true;
+      const backendPrice = getBackendRoomPriceForCity(city);
+      const selectedPrice = getRoomPrice(selectedRoom, selectedMealPlan) * nights;
+      hotelAdjustment += selectedPrice - backendPrice;
+    }
+  });
+
+  // Calculate the adjustment for cab changes
+  let cabAdjustment = 0;
+  let anyCabChanged = false;
+  const selectedCabCost = selectedCab ? getCabPrice(selectedCab, selectedDate) : 0;
+  if (selectedCabCost > 0) {
+    anyCabChanged = true;
+    cabAdjustment -= transportCost;
+    cabAdjustment += selectedCabCost;
+  }
+
+  // Final adjusted total
+  let adjustedTotal = websitePrice;
+  if (anyHotelChanged) adjustedTotal += hotelAdjustment;
+  if (anyCabChanged) adjustedTotal += cabAdjustment;
+
   const strikedPrice = Math.round(adjustedTotal * 1.3);
   const saveAmount = strikedPrice - adjustedTotal;
+
+  console.log('selectedHotelCost', hotelAdjustment + orginalHotelCost);
 
   return (
     <div
@@ -93,6 +158,13 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
               <Hotel className="mr-1 w-5 h-5" /> Hotel
             </span>
           </div>
+        </div>
+        <div className="text-base font-medium text-gray-700 mb-2">
+          Hotel Cost:{' '}
+          {formatINR(anyHotelChanged ? hotelAdjustment + orginalHotelCost : orginalHotelCost)}
+        </div>
+        <div className="text-base font-medium text-gray-700 mb-2">
+          Cab Cost: {formatINR(anyCabChanged ? selectedCabCost : transportCost)}
         </div>
         <button className="w-full bg-orange-500 hover:bg-orange-600 text-white text-2xl  font-semibold py-2  rounded-lg transition duration-200">
           Book Now

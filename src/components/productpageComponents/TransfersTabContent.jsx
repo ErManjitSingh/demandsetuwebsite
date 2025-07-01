@@ -6,10 +6,10 @@ import { setSelectedCab } from '../../store/cabSlice';
 const placeholderCabImage =
   'https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=400&q=80'; // Unsplash car image
 
-const TransfersTabContent = ({ transferData }) => {
-  const dispatch = useDispatch();
+const TransfersTabContent = ({ transferData, transportCost }) => {
   const selectedCab = useSelector(state => state.cab.selectedCab);
   const selectedDate = useSelector(state => state.cab.selectedDate);
+  const dispatch = useDispatch();
 
   // Extract travelPrices if present
   const travelPrices = transferData?.travelPrices;
@@ -23,10 +23,23 @@ const TransfersTabContent = ({ transferData }) => {
   // On mount, select the first cab by default if none is selected
   useEffect(() => {
     if (!selectedCab && allCabs.length > 0) {
-      const today = new Date().toISOString().split('T')[0];
-      dispatch(setSelectedCab({ cab: allCabs[0], date: today }));
+      const date = selectedDate || new Date().toISOString().split('T')[0];
+      let matchingCab = allCabs.find(cab => {
+        const isOnSeason = cab.seasonDates?.onSeason?.includes(date);
+        const isOffSeason = cab.seasonDates?.offSeason?.includes(date);
+        if (isOnSeason && String(cab.prices?.onSeasonPrice) === String(transportCost)) return true;
+        if (isOffSeason && String(cab.prices?.offSeasonPrice) === String(transportCost))
+          return true;
+
+        return false;
+      });
+
+      if (!matchingCab) {
+        matchingCab = allCabs[0];
+      }
+      dispatch(setSelectedCab({ cab: matchingCab, date }));
     }
-  }, [selectedCab, allCabs, dispatch]);
+  }, [selectedCab, allCabs, dispatch, transportCost, selectedDate]);
 
   // Helper to get cab type icon color
   const cabTypeColor = type => {
@@ -100,7 +113,22 @@ const TransfersTabContent = ({ transferData }) => {
                     )}
                   </span>
                   <span className="text-gray-700 text-sm font-medium">
-                    Price: ₹{cab.prices?.onSeasonPrice || cab.prices?.offSeasonPrice || '-'}
+                    {(() => {
+                      const date = selectedDate || new Date().toISOString().split('T')[0];
+                      const isOnSeason = cab.seasonDates?.onSeason?.includes(date);
+                      const isOffSeason = cab.seasonDates?.offSeason?.includes(date);
+
+                      if (isOnSeason && cab.prices?.onSeasonPrice)
+                        return `Price: ₹${cab.prices.onSeasonPrice}`;
+                      if (isOffSeason && cab.prices?.offSeasonPrice)
+                        return `Price: ₹${cab.prices.offSeasonPrice}`;
+
+                      // Fallback: show any available price
+                      if (cab.prices?.onSeasonPrice) return `Price: ₹${cab.prices.onSeasonPrice}`;
+                      if (cab.prices?.offSeasonPrice) return `Price: ₹${cab.prices.offSeasonPrice}`;
+
+                      return 'Price: -';
+                    })()}
                   </span>
                 </div>
                 {/* Right: Select Button */}
