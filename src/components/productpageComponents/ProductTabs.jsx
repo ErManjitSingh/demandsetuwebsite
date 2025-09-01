@@ -1,34 +1,25 @@
 import React from 'react';
 
 const ProductTabs = ({ tabs, activeTab, onSetTabClick }) => (
-  <div className="w-full my-6">
-    <div
-      className="
-        flex 
-        flex-wrap 
-        sm:flex-nowrap 
-        gap-2 
-        sm:gap-4 
-        overflow-x-auto 
-        scrollbar-thin 
-        scrollbar-thumb-orange-200 
-        scrollbar-track-transparent
-      "
-    >
+  <div className="my-6 w-full">
+    <div className="flex flex-wrap gap-2 sm:gap-3 overflow-x-auto sm:flex-nowrap">
       {tabs.map(tab => (
         <button
           key={tab}
           className={`
-            flex-1
-            min-w-[120px]
-            px-3 py-3
-            rounded font-semibold transition-colors
-            text-lg
-            whitespace-nowrap
+            relative
+            min-w-[100px] sm:min-w-[110px]
+            whitespace-nowrap 
+            rounded-lg
+            px-3 py-2.5 
+            text-sm sm:text-base
+            font-medium
+            transition-all duration-200 ease-in-out
+            border
             ${
               activeTab === tab
-                ? 'bg-orange-500 text-white'
-                : 'bg-orange-100 text-orange-500 hover:bg-orange-200'
+                ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
+                : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800'
             }
           `}
           onClick={() => onSetTabClick(tab)}

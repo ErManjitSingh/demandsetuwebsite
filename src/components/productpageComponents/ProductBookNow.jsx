@@ -1,6 +1,7 @@
 import { Binoculars, CarTaxiFront, Hotel, Utensils } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { setSelectedCab } from '../../store/cabSlice';
 
 function formatINR(num) {
@@ -10,10 +11,17 @@ function formatINR(num) {
 
 const ProductBookNow = ({ containerClassName = '', packageData }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  
+  // Get search parameters from URL to maintain flow from homepage
+  const urlDate = searchParams.get('date');
+  const urlAdults = searchParams.get('adults');
+  const urlChildren = searchParams.get('children');
+  const urlTransport = searchParams.get('transport');
+  
   // Get website price from packageData
-  const websitePrice = packageData?.finalCosting?.finalPrices?.website || 68550; // fallback to static
   const transportCost = Number(packageData?.finalCosting?.breakdown?.transportCost) || 0;
-  const orginalHotelCost = Number(packageData?.finalCosting?.breakdown?.hotelCost) || 0;
 
   // Redux: get selected cab and date
   const selectedCab = useSelector(state => state.cab.selectedCab);
@@ -21,7 +29,12 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
   const selectedRooms = useSelector(state => state.hotel.selectedRooms);
   const selectedMealPlans = useSelector(state => state.hotel.selectedMealPlans);
   const selectedHotels = useSelector(state => state.hotel.selectedHotels);
-  const selectedHotelIds = useSelector(state => state.hotel.selectedHotelIds);
+
+  // Use URL date if available, otherwise use Redux date
+  const effectiveDate = urlDate || selectedDate;
+  
+  // Calculate total guests from URL parameters
+  const totalGuests = (parseInt(urlAdults) || 0) + (parseInt(urlChildren) || 0);
 
   // Get all cabs from packageData for default selection logic
   const selectedCabs = packageData?.cabs?.travelPrices?.selectedCabs || {};
@@ -59,138 +72,254 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
     }
   }, [selectedCab, allCabs, transportCost, dispatch]);
 
-  // Helper to get backend room price for a city (sum for all days in that city)
-  function getBackendRoomPriceForCity(city) {
-    const itineraryDays = packageData.package?.itineraryDays || [];
-    const hotelsData = packageData.hotels || {};
-    // Find all days for this city
-    const daysForCity = itineraryDays
-      .map((day, idx) => ({ ...day, idx }))
-      .filter(
-        day => day.selectedItinerary?.cityName?.toLowerCase().trim() === city.toLowerCase().trim()
-      );
-    let total = 0;
-    daysForCity.forEach(day => {
-      const stay = hotelsData[day.idx + 1] || hotelsData[day.idx]; // hotels keys may be 1-based or 0-based
-      if (stay && stay.roomInfo && stay.roomInfo.price) {
-        total += Number(stay.roomInfo.price);
-      }
-    });
-    return total;
+  // Robust rate lookup for hotel, room, meal plan, and date
+  function getHotelRoomRate(hotel, room, mealPlan, date) {
+    if (!hotel || !room || !mealPlan) return 0;
+    const b2c = hotel.inventory?.b2c || {};
+    // Robust room key match
+    let roomKey = Object.keys(b2c).find(
+      key => key.trim().toLowerCase() === room.roomName.trim().toLowerCase()
+    );
+    const roomInventory = roomKey ? b2c[roomKey] : undefined;
+    if (!roomInventory) return Number(room.baseRate) || 0;
+    // Robust meal plan key match
+    let mealPlanKey = Object.keys(roomInventory.rates || {}).find(
+      key => key.trim().toLowerCase() === mealPlan.trim().toLowerCase()
+    );
+    const rates = mealPlanKey ? roomInventory.rates[mealPlanKey] : undefined;
+    if (!rates) return Number(room.baseRate) || 0;
+    // Find the rate for the date
+    const dateStr = date || new Date().toISOString().split('T')[0];
+    const rateArr = rates['1'] || rates[1] || [];
+    const rateObj = rateArr.find(r => r.date && r.date.startsWith(dateStr));
+    if (rateObj && rateObj.value != null) return Number(rateObj.value);
+    // Fallback: return base rate if no date match
+    return Number(room.baseRate) || 0;
   }
 
-  function getRoomPrice(room, mealPlan) {
-    if (!room) return 0;
-    // If you have meal plan-based pricing, adjust here
-    return Number(room.price) || 0;
-  }
-
-  // Calculate the adjustment for hotel/room changes
-  let hotelAdjustment = 0;
-  let anyHotelChanged = false;
+  // Calculate the hotel cost for all cities
+  let hotelTotal = 0;
   const places = packageData?.package?.packagePlaces || [];
   places.forEach(place => {
     const city = place.placeCover;
     const nights = place.nights ? Number(place.nights) : 1;
     const normalizedCity = city.toLowerCase().trim();
-
-    // console.log('selectedHotelIds keys:', Object.keys(selectedHotelIds));
-    // console.log('selectedRooms keys:', Object.keys(selectedRooms));
-    // console.log('Looking up city:', normalizedCity);
-    // Always use normalizedCity for lookups
-    const hotelId = selectedHotelIds[normalizedCity];
-    const selectedRoom = hotelId && selectedRooms[normalizedCity]?.[hotelId];
-    const selectedMealPlan = hotelId && selectedMealPlans[normalizedCity]?.[hotelId];
-    if (selectedRoom) {
-      anyHotelChanged = true;
-      const backendPrice = getBackendRoomPriceForCity(city);
-      const selectedPrice = getRoomPrice(selectedRoom, selectedMealPlan) * nights;
-      hotelAdjustment += selectedPrice - backendPrice;
+    const hotel = selectedHotels[normalizedCity];
+    const hotelId = hotel?._id;
+    const room = hotelId && selectedRooms[normalizedCity]?.[hotelId];
+    const mealPlan = hotelId && selectedMealPlans[normalizedCity]?.[hotelId];
+    const date = effectiveDate || new Date().toISOString().split('T')[0];
+    if (hotel && room && mealPlan) {
+      const rate = getHotelRoomRate(hotel, room, mealPlan, date);
+      hotelTotal += rate * nights;
+    } else {
+      // If no hotel selected, use base rate from package data
+      const baseHotelRate = packageData?.hotels?.[normalizedCity]?.baseRate || 0;
+      if (baseHotelRate > 0) {
+        hotelTotal += baseHotelRate * nights;
+      }
     }
   });
 
   // Calculate the adjustment for cab changes
   let cabAdjustment = 0;
   let anyCabChanged = false;
-  const selectedCabCost = selectedCab ? getCabPrice(selectedCab, selectedDate) : 0;
-  if (selectedCabCost > 0) {
+  const selectedCabCost = selectedCab ? getCabPrice(selectedCab, effectiveDate) : transportCost;
+  
+  // Calculate cab adjustment properly
+  if (selectedCab && selectedCabCost !== transportCost) {
     anyCabChanged = true;
-    cabAdjustment -= transportCost;
-    cabAdjustment += selectedCabCost;
+    // If selected cab is more expensive, add the difference
+    if (selectedCabCost > transportCost) {
+      cabAdjustment = selectedCabCost - transportCost;
+    } else {
+      // If selected cab is cheaper, subtract the difference
+      cabAdjustment = -(transportCost - selectedCabCost);
+    }
   }
 
-  // Final adjusted total
-  let adjustedTotal = websitePrice;
-  if (anyHotelChanged) adjustedTotal += hotelAdjustment;
-  if (anyCabChanged) adjustedTotal += cabAdjustment;
+  // Calculate base package cost (without hotels and cabs)
+  const basePackageCost = packageData?.finalCosting?.breakdown?.totalCost || 0;
+  
+  // Calculate total package cost including hotels and cabs
+  let totalPackageCost = basePackageCost + hotelTotal + selectedCabCost;
+  
+  // Calculate per-person price based on guest count and room allocation
+  // FIXED: More travelers = More rooms = Higher total cost
+  const calculatePerPersonPrice = () => {
+    if (totalGuests === 0) return totalPackageCost;
+    
+    let perPersonPrice;
+    
+    if (totalGuests <= 2) {
+      // 1-2 people: pay full price (twin sharing)
+      perPersonPrice = totalPackageCost;
+    } else if (totalGuests <= 4) {
+      // 3-4 people: 2 rooms needed, split cost
+      perPersonPrice = Math.ceil(totalPackageCost / 2);
+    } else if (totalGuests <= 6) {
+      // 5-6 people: 3 rooms needed, split cost
+      perPersonPrice = Math.ceil(totalPackageCost / 3);
+    } else {
+      // 7+ people: 4+ rooms needed, split cost
+      perPersonPrice = Math.ceil(totalPackageCost / Math.ceil(totalGuests / 2));
+    }
+    
+    return perPersonPrice;
+  };
 
-  const strikedPrice = Math.round(adjustedTotal * 1.3);
-  const saveAmount = strikedPrice - adjustedTotal;
+  // Get per-person price
+  const perPersonPrice = calculatePerPersonPrice();
+  
+  // Calculate strikethrough price (30% markup)
+  const strikedPrice = Math.round(perPersonPrice * 1.3);
+  const saveAmount = strikedPrice - perPersonPrice;
 
-  console.log('selectedHotelCost', hotelAdjustment + orginalHotelCost);
+  console.log('Pricing Debug:', {
+    basePackageCost,
+    hotelTotal,
+    transportCost,
+    selectedCabCost,
+    cabAdjustment,
+    totalPackageCost,
+    totalGuests,
+    perPersonPrice,
+    strikedPrice,
+    saveAmount
+  });
+
+  console.log('selectedHotelCost', hotelTotal);
 
   return (
     <div
-      className={`w-full bg-gray-50 rounded-lg shadow-lg p-4 sm:p-6 md:p-8 my-8 ${containerClassName}`}
+      className={`my-8 w-full rounded-lg bg-gray-50 p-4 shadow-lg sm:p-6 md:p-8 ${containerClassName}`}
     >
-      <div className="flex flex-col gap-6 bg-white p-4 rounded-lg">
+      <div className="flex flex-col gap-6 rounded-lg bg-white p-4">
         <div className="w-full">
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 mb-4">
-            <span className="text-gray-500 line-through text-base md:text-lg font-semibold">
-              {formatINR(strikedPrice)}
-            </span>
-            <span className="text-orange-500 text-base md:text-lg font-bold">
-              {Math.round((1 - adjustedTotal / strikedPrice) * 100)}% OFF
-            </span>
-          </div>
-          <div className="text-xl md:text-2xl font-bold text-orange-500 mb-4">
-            {formatINR(adjustedTotal)}{' '}
-            <span className="text-base md:text-xl font-normal text-black">Per Adult</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 md:flex md:flex-wrap md:items-center text-base md:text-lg font-medium mb-4">
-            <span className="flex items-center">
-              <Utensils className="mr-1 w-5 h-5" /> Meal
-            </span>
-            <span className="flex items-center">
-              <CarTaxiFront className="mr-1 w-5 h-5" /> Cab
-            </span>
-            <span className="flex items-center">
-              <Binoculars className="mr-1 w-5 h-5" /> Sightseeing
-            </span>
-            <span className="flex items-center">
-              <Hotel className="mr-1 w-5 h-5" /> Hotel
+          {/* Enhanced Pricing Section - Inspired by Gtrip */}
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-semibold text-gray-500 line-through md:text-lg">
+                {formatINR(strikedPrice)}
+              </span>
+              <span className="text-orange-500 text-sm font-medium">
+                saved {formatINR(saveAmount)}
+              </span>
+            </div>
+            <span className="px-3 py-1 bg-blue-500 text-white text-xs font-bold rounded-lg">
+              {Math.round((1 - perPersonPrice / strikedPrice) * 100)}% OFF
             </span>
           </div>
+          
+                      <div className="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">
+              {formatINR(perPersonPrice)} per person
+            </div>
+          
+          <div className="text-gray-600 text-sm mb-4">
+            Twin sharing basis
+          </div>
+          
+          <div className="text-gray-600 text-sm mb-4">
+            {packageData?.package?.duration || "5 Nights/6 Days"} • Starting From: {packageData?.package?.pickupLocation || "Leh"}
+          </div>
+          
+          {/* Inclusions with better styling */}
+          <div className="mb-4 grid grid-cols-2 gap-3 text-sm text-gray-600">
+            <div className="flex items-center gap-2">
+              <Utensils className="h-4 w-4 text-orange-500" />
+              <span>Meal</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Hotel className="h-4 w-4 text-orange-500" />
+              <span>Hotel</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CarTaxiFront className="h-4 w-4 text-orange-500" />
+              <span>Cab</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Binoculars className="h-4 w-4 text-orange-500" />
+              <span>Sightseeing</span>
+            </div>
+          </div>
+          
+          {/* Date & Room Modification - Inspired by Gtrip */}
+          <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+            <div className="text-sm text-gray-700 mb-2">
+              Change Date & Rooms as per your comfort
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="text-sm text-gray-600">
+                {effectiveDate || "30 Aug - 5 Sep"}
+              </div>
+              <button className="text-blue-600 text-sm font-medium hover:text-blue-700 transition-colors">
+                Modify
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="text-base font-medium text-gray-700 mb-2">
-          Hotel Cost:{' '}
-          {formatINR(anyHotelChanged ? hotelAdjustment + orginalHotelCost : orginalHotelCost)}
+
+          
+
+        {/* Action Buttons - Inspired by Gtrip */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button 
+            onClick={() => {
+              // Enquire functionality
+              console.log('Enquire clicked');
+            }}
+            className="flex-1 px-6 py-3 border-2 border-orange-500 bg-white text-orange-500 font-semibold rounded-lg hover:bg-orange-50 transition-colors"
+          >
+            Enquire Now
+          </button>
+          <button 
+            onClick={() => {
+              // Get guest count from URL parameters or use defaults
+              const urlParams = new URLSearchParams(window.location.search);
+              const adults = parseInt(urlParams.get('adults')) || 1;
+              const children = parseInt(urlParams.get('children')) || 0;
+              const rooms = parseInt(urlParams.get('rooms')) || 1;
+              const startDate = urlParams.get('date') || selectedDate || new Date().toISOString().split('T')[0];
+              
+              // Prepare booking data
+              const bookingData = {
+                packageData,
+                guests: { adults, children },
+                startDate,
+                rooms,
+                selectedCab,
+                selectedHotels,
+                selectedRooms,
+                selectedMealPlans
+              };
+              
+              // Navigate to booking page with data
+              navigate('/booking', { state: { bookingData } });
+            }}
+            className="flex-1 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors"
+          >
+            Book Now
+          </button>
         </div>
-        <div className="text-base font-medium text-gray-700 mb-2">
-          Cab Cost: {formatINR(anyCabChanged ? selectedCabCost : transportCost)}
-        </div>
-        <button className="w-full bg-orange-500 hover:bg-orange-600 text-white text-2xl  font-semibold py-2  rounded-lg transition duration-200">
-          Book Now
-        </button>
       </div>
 
       {/* add the form below this  */}
-      <form className="w-full bg-white rounded-lg p-4 flex flex-col gap-4 shadow-md mt-4">
-        <div className="text-lg md:text-xl font-semibold text-orange-600 mb-2">
+      <form className="mt-4 flex w-full flex-col gap-4 rounded-lg bg-white p-4 shadow-md">
+        <div className="mb-2 text-lg font-semibold text-orange-600 md:text-xl">
           Escape to {packageData.package?.packageName || 'Package'} | Flights Inclusive Deal
         </div>
-        <div className="text-2xl md:text-3xl font-bold text-orange-500 mb-1">
-          {formatINR(adjustedTotal)}
-          <span className="text-base md:text-xl font-normal text-black line-through ml-2">
-            {formatINR(strikedPrice)}
-          </span>
-          <span className="text-xs md:text-sm text-green-700 ml-2">
-            SAVE {formatINR(saveAmount)}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 mb-2">
-          <span className="bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded">
-            upto {Math.round((1 - adjustedTotal / strikedPrice) * 100)}% off
+                  <div className="mb-1 text-2xl font-bold text-orange-500 md:text-3xl">
+            {formatINR(perPersonPrice)}
+            <span className="ml-2 text-base font-normal text-black line-through md:text-xl">
+              {formatINR(strikedPrice)}
+            </span>
+            <span className="ml-2 text-xs text-green-700 md:text-sm">
+              SAVE {formatINR(saveAmount)}
+            </span>
+          </div>
+        <div className="mb-2 flex items-center gap-2">
+          <span className="rounded bg-orange-500 px-3 py-1 text-xs font-bold text-white">
+            upto {Math.round((1 - perPersonPrice / strikedPrice) * 100)}% off
           </span>
         </div>
         <div className="flex flex-col gap-3">
@@ -198,18 +327,18 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
             type="text"
             required
             placeholder="Full Name*"
-            className="rounded-md px-3 py-2 bg-white border border-orange-300 placeholder-gray-700 text-base focus:outline-none focus:ring-1 focus:ring-orange-400"
+            className="rounded-md border border-orange-300 bg-white px-3 py-2 text-base placeholder-gray-700 focus:outline-none focus:ring-1 focus:ring-orange-400"
           />
           <input
             type="email"
             required
             placeholder="Email*"
-            className="rounded-md px-3 py-2 bg-white border border-orange-300 placeholder-gray-700 text-base focus:outline-none focus:ring-1 focus:ring-orange-400"
+            className="rounded-md border border-orange-300 bg-white px-3 py-2 text-base placeholder-gray-700 focus:outline-none focus:ring-1 focus:ring-orange-400"
           />
           <div className="flex gap-2">
             <select
               required
-              className="rounded-md px-2 py-2 bg-white border border-orange-300 text-base focus:outline-none focus:ring-1 focus:ring-orange-400 w-20"
+              className="w-20 rounded-md border border-orange-300 bg-white px-2 py-2 text-base focus:outline-none focus:ring-1 focus:ring-orange-400"
             >
               <option value="91">+91</option>
               <option value="1">+1</option>
@@ -221,32 +350,55 @@ const ProductBookNow = ({ containerClassName = '', packageData }) => {
               type="tel"
               required
               placeholder="Mobile Number*"
-              className="flex-1 rounded-md px-3 py-2 bg-white border border-orange-300 placeholder-gray-700 text-base focus:outline-none focus:ring-1 focus:ring-orange-400"
+              className="flex-1 rounded-md border border-orange-300 bg-white px-3 py-2 text-base placeholder-gray-700 focus:outline-none focus:ring-1 focus:ring-orange-400"
             />
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 w-full">
+          <div className="flex w-full flex-col gap-2 sm:flex-row">
             <input
               type="date"
               required
               placeholder="Travel Date*"
-              className="flex-1 rounded-md px-3 py-2 bg-white border border-orange-300 text-base focus:outline-none focus:ring-1 focus:ring-orange-400 min-w-0"
+              className="min-w-0 flex-1 rounded-md border border-orange-300 bg-white px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-orange-400"
             />
             <input
               type="number"
               min="1"
               required
               placeholder="Travel Count*"
-              className="flex-1 rounded-md px-3 py-2 bg-white border border-orange-300 placeholder-gray-700 text-base focus:outline-none focus:ring-1 focus:ring-orange-400 min-w-0"
+              className="min-w-0 flex-1 rounded-md border border-orange-300 bg-white px-3 py-2 text-base placeholder-gray-700 focus:outline-none focus:ring-1 focus:ring-orange-400"
             />
           </div>
           <textarea
             placeholder="Message..."
-            className="rounded-md px-3 py-2 bg-white border border-orange-300 placeholder-gray-700 text-base focus:outline-none focus:ring-1 focus:ring-orange-400 resize-none min-h-[60px]"
+            className="min-h-[60px] resize-none rounded-md border border-orange-300 bg-white px-3 py-2 text-base placeholder-gray-700 focus:outline-none focus:ring-1 focus:ring-orange-400"
           />
         </div>
         <button
-          type="submit"
-          className="w-full bg-orange-500 hover:bg-orange-600 text-white  text-2xl font-semibold py-2  rounded-lg transition duration-200 mt-2 shadow-lg"
+          type="button"
+          onClick={() => {
+            // Get guest count from URL parameters or use defaults
+            const urlParams = new URLSearchParams(window.location.search);
+            const adults = parseInt(urlParams.get('adults')) || 1;
+            const children = parseInt(urlParams.get('children')) || 0;
+            const rooms = parseInt(urlParams.get('rooms')) || 1;
+            const startDate = urlParams.get('date') || selectedDate || new Date().toISOString().split('T')[0];
+            
+            // Prepare booking data
+            const bookingData = {
+              packageData,
+              guests: { adults, children },
+              startDate,
+              rooms,
+              selectedCab,
+              selectedHotels,
+              selectedRooms,
+              selectedMealPlans
+            };
+            
+            // Navigate to booking page with data
+            navigate('/booking', { state: { bookingData } });
+          }}
+          className="mt-2 w-full rounded-lg bg-orange-500  py-2 text-2xl font-semibold  text-white shadow-lg transition duration-200 hover:bg-orange-600"
         >
           Book Now
         </button>

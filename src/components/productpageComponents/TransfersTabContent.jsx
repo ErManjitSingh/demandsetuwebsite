@@ -24,22 +24,11 @@ const TransfersTabContent = ({ transferData, transportCost }) => {
   useEffect(() => {
     if (!selectedCab && allCabs.length > 0) {
       const date = selectedDate || new Date().toISOString().split('T')[0];
-      let matchingCab = allCabs.find(cab => {
-        const isOnSeason = cab.seasonDates?.onSeason?.includes(date);
-        const isOffSeason = cab.seasonDates?.offSeason?.includes(date);
-        if (isOnSeason && String(cab.prices?.onSeasonPrice) === String(transportCost)) return true;
-        if (isOffSeason && String(cab.prices?.offSeasonPrice) === String(transportCost))
-          return true;
-
-        return false;
-      });
-
-      if (!matchingCab) {
-        matchingCab = allCabs[0];
-      }
-      dispatch(setSelectedCab({ cab: matchingCab, date }));
+      // Always select the first cab
+      const firstCab = allCabs[0];
+      dispatch(setSelectedCab({ cab: firstCab, date }));
     }
-  }, [selectedCab, allCabs, dispatch, transportCost, selectedDate]);
+  }, [selectedCab, allCabs, dispatch, selectedDate]);
 
   // Helper to get cab type icon color
   const cabTypeColor = type => {
@@ -64,47 +53,55 @@ const TransfersTabContent = ({ transferData, transportCost }) => {
   const sortedCabs = allCabs;
 
   return (
-    <div className="w-full my-6 p-6 bg-gray-50 rounded-lg">
-      <h2 className="text-3xl font-bold text-orange-500 mb-4">Transfers </h2>
+    <div className="my-6 w-full rounded-lg bg-gray-50 p-6">
+      <h2 className="mb-4 text-3xl font-bold text-orange-500">Transfers </h2>
       {sortedCabs.length === 0 ? (
         <div className="text-gray-500">No cabs available.</div>
       ) : (
         <div className="flex flex-col gap-8">
           {sortedCabs.map((cab, idx) => {
             const isSelected = selectedCab && cab.cabId === selectedCab.cabId;
+            
+            // Calculate price adjustment based on current selection
+            let priceAdjustment = 0;
+            if (selectedCab && selectedCab.cabId !== cab.cabId) {
+              const currentPrice = Number(selectedCab.prices?.onSeasonPrice || selectedCab.prices?.offSeasonPrice || 0);
+              const newPrice = Number(cab.prices?.onSeasonPrice || cab.prices?.offSeasonPrice || 0);
+              priceAdjustment = newPrice - currentPrice;
+            }
             return (
               <div
                 key={cab.cabId || idx}
-                className={`bg-white rounded-xl shadow-lg p-4 border-2 flex flex-col md:flex-row gap-4 md:gap-8 ${
+                className={`flex flex-col gap-4 rounded-xl border-2 bg-white p-4 shadow-lg md:flex-row md:gap-8 ${
                   isSelected ? 'border-orange-500 ring-2 ring-orange-300' : 'border-orange-100'
                 }`}
               >
                 {/* Left: Cab image or icon */}
-                <div className="md:w-1/4 w-full flex flex-col items-center justify-center">
+                <div className="flex w-full flex-col items-center justify-center md:w-1/4">
                   <img
                     src={placeholderCabImage}
                     alt="Cab"
-                    className="w-full h-40 md:h-44 object-cover rounded-lg border border-orange-200 mb-2"
+                    className="mb-2 h-40 w-full rounded-lg border border-orange-200 object-cover md:h-44"
                   />
-                  <div className="flex items-center gap-1 mt-1">
-                    <span className="bg-black/80 text-white text-xs px-2 py-1 rounded flex items-center gap-1">
-                      <CarTaxiFront className="w-4 h-4 mr-1" />
+                  <div className="mt-1 flex items-center gap-1">
+                    <span className="flex items-center gap-1 rounded bg-black/80 px-2 py-1 text-xs text-white">
+                      <CarTaxiFront className="mr-1 h-4 w-4" />
                       {cab.cabType}
                     </span>
                   </div>
                 </div>
                 {/* Center: Cab Info */}
-                <div className="md:w-2/4 w-full flex flex-col justify-center gap-2">
+                <div className="flex w-full flex-col justify-center gap-2 md:w-2/4">
                   <div
-                    className={`px-3 py-1 rounded-full text-lg font-semibold w-fit ${cabTypeColor(
+                    className={`w-fit rounded-full px-3 py-1 text-lg font-semibold ${cabTypeColor(
                       cab.cabType
                     )}`}
                   >
                     {cab.cabType}
                   </div>
-                  <span className="font-semibold text-gray-800 text-lg">{cab.cabName}</span>
-                  <span className="text-gray-700 text-sm font-medium">{cab.seatingCapacity}</span>
-                  <span className="text-gray-700 text-sm font-medium capitalize">
+                  <span className="text-lg font-semibold text-gray-800">{cab.cabName}</span>
+                  <span className="text-sm font-medium text-gray-700">{cab.seatingCapacity}</span>
+                  <span className="text-sm font-medium capitalize text-gray-700">
                     Luggage:{' '}
                     {cab.luggage ? (
                       <>{cab.luggage}</>
@@ -112,7 +109,7 @@ const TransfersTabContent = ({ transferData, transportCost }) => {
                       <span className="italic text-gray-400">No luggage info available</span>
                     )}
                   </span>
-                  <span className="text-gray-700 text-sm font-medium">
+                  <span className="text-sm font-medium text-gray-700">
                     {(() => {
                       const date = selectedDate || new Date().toISOString().split('T')[0];
                       const isOnSeason = cab.seasonDates?.onSeason?.includes(date);
@@ -130,14 +127,19 @@ const TransfersTabContent = ({ transferData, transportCost }) => {
                       return 'Price: -';
                     })()}
                   </span>
+                  {priceAdjustment !== 0 && (
+                    <span className={`text-sm font-medium ${priceAdjustment > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      {priceAdjustment > 0 ? '+' : ''}₹{priceAdjustment.toLocaleString()}
+                    </span>
+                  )}
                 </div>
                 {/* Right: Select Button */}
-                <div className="md:w-1/4 w-full flex items-center justify-center md:justify-end mt-4 md:mt-0">
+                <div className="mt-4 flex w-full items-center justify-center md:mt-0 md:w-1/4 md:justify-end">
                   <button
-                    className={`font-semibold px-6 py-2 rounded-lg shadow transition-all duration-200 w-full md:w-auto ${
+                    className={`w-full rounded-lg px-6 py-2 font-semibold shadow transition-all duration-200 md:w-auto ${
                       isSelected
-                        ? 'bg-orange-600 text-white cursor-default'
-                        : 'bg-orange-500 hover:bg-orange-600 text-white'
+                        ? 'cursor-default bg-orange-600 text-white'
+                        : 'bg-orange-500 text-white hover:bg-orange-600'
                     }`}
                     onClick={() => {
                       if (!isSelected) {

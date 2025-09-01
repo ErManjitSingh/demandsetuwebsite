@@ -50,7 +50,7 @@ const ProductCarousel = ({ containerClassName = '' }) => {
   });
 
   return (
-    <div className={`w-full mx-auto relative select-none ${containerClassName}`}>
+    <div className={`relative mx-auto w-full select-none ${containerClassName}`}>
       {/* Images */}
       <div
         className="overflow-hidden rounded-xl"
@@ -67,7 +67,7 @@ const ProductCarousel = ({ containerClassName = '' }) => {
               key={idx}
               src={src}
               alt={`Product ${idx + 1}`}
-              className="w-full h-64 sm:h-80 md:h-[28rem] object-cover flex-shrink-0"
+              className="h-64 w-full flex-shrink-0 object-cover sm:h-80 md:h-[28rem]"
               draggable="false"
             />
           ))}
@@ -75,12 +75,12 @@ const ProductCarousel = ({ containerClassName = '' }) => {
       </div>
       {/* Left Arrow */}
       <button
-        className="absolute top-1/2 left-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 rounded-full shadow-md z-10 transition-all duration-200 hidden sm:block"
+        className="absolute left-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/80 p-2 text-gray-800 shadow-md transition-all duration-200 hover:bg-white sm:block"
         onClick={prevSlide}
         aria-label="Previous image"
       >
         <svg
-          className="w-6 h-6"
+          className="h-6 w-6"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -91,12 +91,12 @@ const ProductCarousel = ({ containerClassName = '' }) => {
       </button>
       {/* Right Arrow */}
       <button
-        className="absolute top-1/2 right-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 rounded-full shadow-md z-10 transition-all duration-200 hidden sm:block"
+        className="absolute right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/80 p-2 text-gray-800 shadow-md transition-all duration-200 hover:bg-white sm:block"
         onClick={nextSlide}
         aria-label="Next image"
       >
         <svg
-          className="w-6 h-6"
+          className="h-6 w-6"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -106,12 +106,12 @@ const ProductCarousel = ({ containerClassName = '' }) => {
         </svg>
       </button>
       {/* Dots for navigation */}
-      <div className="flex justify-center mt-4 gap-2">
+      <div className="mt-4 flex justify-center gap-2">
         {productCarouselImages.map((_, idx) => (
           <button
             key={idx}
-            className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${
-              current === idx ? 'bg-orange-500 scale-125' : 'bg-gray-300'
+            className={`h-2.5 w-2.5 rounded-full transition-all duration-200 ${
+              current === idx ? 'scale-125 bg-orange-500' : 'bg-gray-300'
             }`}
             onClick={() => setCurrent(idx)}
             aria-label={`Go to image ${idx + 1}`}

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import Modal from '../Modal';
 import { Hotel } from 'lucide-react';
-import { fetchHotelByCity } from '../../services/apiPackages';
-import Loader from '../Loader';
 import { toast } from 'react-hot-toast';
 import { useSelector, useDispatch } from 'react-redux';
-import { setSelectedRoom, setSelectedMealPlan } from '../../store/hotelSlice';
+import { setSelectedRoom, setSelectedMealPlan, setSelectedHotel } from '../../store/hotelSlice';
+import { fetchHotelByCity } from '../../services/apiPackages';
+import { extractRoomPrice, getAvailableMealPlans, getAvailableRooms } from '../../utils/priceExtractor';
+
+import Loader from '../Loader';
+import Modal from '../Modal';
 
 // Utility to capitalize each word
 function capitalizeWords(str) {
@@ -17,37 +19,27 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
   const [loading, setLoading] = useState(false);
   const selectedDate =
     useSelector(state => state.hotel.selectedDate) || new Date().toISOString().split('T')[0];
-  const selectedRooms = useSelector(state => state.hotel.selectedRooms) || {};
-  const selectedMealPlans = useSelector(state => state.hotel.selectedMealPlans) || {};
   const dispatch = useDispatch();
-  const normalizedCity = city ? city.toLowerCase().trim() : '';
+  const [localSelectedHotelId, setLocalSelectedHotelId] = useState(null);
+  const [localSelectedRoom, setLocalSelectedRoom] = useState(null);
+  const [localSelectedMealPlan, setLocalSelectedMealPlan] = useState(null);
 
   console.log('selectedDate', selectedDate);
 
-  // Helper to get price for a room, meal plan, and date
-  function getRoomPrice(hotel, roomName, mealPlan, date, baseRate) {
-    const b2c = hotel.inventory?.b2c || {};
-    const roomInventory = b2c[roomName];
-    if (!roomInventory) return { price: baseRate ? `₹${baseRate}` : 'N/A', isBase: true };
-    const rates = roomInventory.rates?.[mealPlan];
-    if (!rates) return { price: baseRate ? `₹${baseRate}` : 'N/A', isBase: true };
-    // Find the rate for the date
-    const rateObj =
-      rates['1']?.find(r => r.date && r.date.startsWith(date)) ||
-      rates['2']?.find(r => r.date && r.date.startsWith(date)) ||
-      rates['3']?.find(r => r.date && r.date.startsWith(date));
-    if (!rateObj || rateObj.value == null)
-      return { price: baseRate ? `₹${baseRate}` : 'N/A', isBase: true };
-    return { price: `₹${rateObj.value}`, isBase: false };
-  }
+  // Use the comprehensive price extraction utility instead of the old function
+  // The extractRoomPrice function handles all possible data structures
 
   console.log('hotels', hotels);
   console.log('city', city);
 
   // Reset selection in Redux when modal opens or city changes
   useEffect(() => {
-    // No need to dispatch null values on modal open
-  }, [open, city, dispatch]);
+    if (!open) {
+      setLocalSelectedHotelId(null);
+      setLocalSelectedRoom(null);
+      setLocalSelectedMealPlan(null);
+    }
+  }, [open]);
 
   useEffect(() => {
     if (open && city) {
@@ -61,43 +53,63 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
     }
   }, [open, city]);
 
+  const handleRoomClick = (hotelId, room) => {
+    setLocalSelectedHotelId(hotelId);
+    setLocalSelectedRoom(room);
+    setLocalSelectedMealPlan(null);
+  };
+
+  const handleMealPlanClick = plan => {
+    setLocalSelectedMealPlan(plan);
+  };
+
+  const handleSelect = hotel => {
+    if (!localSelectedHotelId || !localSelectedRoom || !localSelectedMealPlan) return;
+    dispatch(setSelectedHotel({ city, hotel }));
+    dispatch(setSelectedRoom({ city, hotelId: hotel._id, room: localSelectedRoom }));
+    dispatch(setSelectedMealPlan({ city, hotelId: hotel._id, mealPlan: localSelectedMealPlan }));
+    toast.success('Hotel, room, and meal plan selected!');
+    onHotelSelect && onHotelSelect(hotel);
+    onClose();
+  };
+
   return (
     <Modal open={open} onClose={onClose} title={`Select a Hotel in ${capitalizeWords(city)}`}>
       {loading ? (
-        <div className="text-center py-8">
+        <div className="py-8 text-center">
           <Loader />
         </div>
       ) : (
-        <div className="flex-1  min-h-0 overflow-y-auto flex flex-col gap-6">
+        <div className="flex  min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
           {hotels.length > 0 ? (
             hotels.map((hotel, idx) => {
-              const hotelId = hotel.basicInfo?.propertyName;
+              const hotelId = hotel._id || hotel.id; // Use proper hotel ID instead of propertyName
               return (
                 <div
-                  key={idx}
-                  className={`bg-white rounded-xl shadow-lg p-4 border-2 flex flex-col md:flex-row gap-4 md:gap-8 w-full text-left hover:border-orange-400 transition focus:outline-none border-orange-100`}
+                  key={hotelId} // Use hotelId instead of idx to prevent duplicates
+                  className={`flex w-full flex-col gap-4 rounded-xl border-2 border-orange-100 bg-white p-4 text-left shadow-lg transition hover:border-orange-400 focus:outline-none md:flex-row md:gap-8`}
                 >
                   {/* Left: Image and badge */}
-                  <div className="md:w-[30%] w-full flex flex-col items-center ">
+                  <div className="flex w-full flex-col items-center md:w-[30%] ">
                     <img
                       src={hotel.photosAndVideos?.images?.[0]}
                       alt={capitalizeWords(hotel.basicInfo?.propertyName)}
-                      className="w-full h-40 md:h-44 object-cover rounded-lg border border-orange-200 mb-2"
+                      className="mb-2 h-40 w-full rounded-lg border border-orange-200 object-cover md:h-44"
                     />
-                    <div className="flex items-center gap-1 mt-1">
-                      <span className="bg-black/80 text-white text-xs px-2 py-1 rounded flex items-center gap-1">
+                    <div className="mt-1 flex items-center gap-1">
+                      <span className="flex items-center gap-1 rounded bg-black/80 px-2 py-1 text-xs text-white">
                         <span className="mr-1">★</span>
                         {hotel.basicInfo?.hotelStarRating || 'N/A'}
                       </span>
                     </div>
-                    <div className="text-base font-semibold text-center mt-2">
+                    <div className="mt-2 text-center text-base font-semibold">
                       {capitalizeWords(hotel.basicInfo?.propertyName)}
                     </div>
                   </div>
                   {/* Right: Details */}
-                  <div className="md:w-[70%] w-full flex flex-col justify-center gap-2 ">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Hotel className="text-orange-500 w-5 h-5" />
+                  <div className="flex w-full flex-col justify-center gap-2 md:w-[70%] ">
+                    <div className="mb-2 flex items-center gap-2">
+                      <Hotel className="h-5 w-5 text-orange-500" />
                       <span className="text-lg font-semibold text-gray-800">
                         {capitalizeWords(hotel.basicInfo?.propertyName)}
                       </span>
@@ -109,63 +121,56 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                     {/* Rooms List */}
                     {Array.isArray(hotel.rooms?.data) && hotel.rooms.data.length > 0 && (
                       <div className="mt-4 flex flex-col gap-4  ">
-                        <div className="font-semibold text-orange-500 mb-1 ">Rooms & Prices</div>
+                        <div className="mb-1 font-semibold text-orange-500 ">Rooms & Prices</div>
                         {hotel.rooms.data.map((room, rIdx) => {
+                          const hotelId = hotel._id;
                           const isRoomSelected =
-                            selectedRooms[normalizedCity]?.[hotelId]?.roomName === room.roomName;
+                            localSelectedHotelId === hotelId &&
+                            localSelectedRoom?.roomName === room.roomName;
                           return (
                             <div
                               key={rIdx}
-                              className={`bg-gray-50 border rounded-lg p-3 flex flex-col md:flex-row gap-4 md:gap-0 cursor-pointer transition  ${
+                              className={`flex cursor-pointer flex-col gap-4 rounded-lg border bg-gray-50 p-3 transition md:flex-row md:gap-0  ${
                                 isRoomSelected
                                   ? 'border-orange-500 ring-2 ring-orange-300'
                                   : 'border-orange-100'
                               }`}
-                              onClick={() => {
-                                dispatch(setSelectedRoom({ city: normalizedCity, hotelId, room }));
-                                dispatch(
-                                  setSelectedMealPlan({
-                                    city: normalizedCity,
-                                    hotelId,
-                                    mealPlan: null,
-                                  })
-                                );
-                              }}
+                              onClick={() => handleRoomClick(hotelId, room)}
                             >
                               {/* Room Image or Placeholder */}
                               {room.imageUrl ? (
-                                <div className="w-full md:w-1/4 flex-shrink-0 flex items-center justify-center mb-2 md:mb-0 pr-0 md:pr-4">
+                                <div className="mb-2 flex w-full flex-shrink-0 items-center justify-center pr-0 md:mb-0 md:w-1/4 md:pr-4">
                                   <img
                                     src={room.imageUrl}
                                     alt={capitalizeWords(room.roomName)}
-                                    className="w-full h-24 object-cover rounded border border-orange-200"
+                                    className="h-24 w-full rounded border border-orange-200 object-cover"
                                     style={{ maxWidth: '8rem' }}
                                   />
                                 </div>
                               ) : (
-                                <div className="w-full md:w-1/4 flex-shrink-0 flex items-center justify-center mb-2 md:mb-0 pr-0 md:pr-4">
+                                <div className="mb-2 flex w-full flex-shrink-0 items-center justify-center pr-0 md:mb-0 md:w-1/4 md:pr-4">
                                   <div
-                                    className="w-full h-24 rounded border border-orange-200 bg-gray-200"
+                                    className="h-24 w-full rounded border border-orange-200 bg-gray-200"
                                     style={{ maxWidth: '8rem' }}
                                   />
                                 </div>
                               )}
-                              <div className="flex-1 flex flex-col gap-1 min-w-0 md:w-1/2">
-                                <div className="font-semibold text-gray-800 truncate">
+                              <div className="flex min-w-0 flex-1 flex-col gap-1 md:w-1/2">
+                                <div className="truncate font-semibold text-gray-800">
                                   {capitalizeWords(room.roomName)}
                                 </div>
-                                <div className="text-sm text-gray-600 truncate">
+                                <div className="truncate text-sm text-gray-600">
                                   {room.roomDescription}
                                 </div>
                                 <div className="text-xs text-gray-500">
                                   Meal: {room.mealOption || '-'}
                                 </div>
                               </div>
-                              <div className="flex-1 flex flex-col gap-2 items-end w-full">
+                              <div className="flex w-full flex-1 flex-col items-end gap-2">
                                 {(() => {
                                   const mealPlans = ['EP', 'CP', 'MAP', 'AP'];
                                   const mealPlanOptions = mealPlans.map(plan => {
-                                    const { price, isBase } = getRoomPrice(
+                                    const { price, isBase } = extractRoomPrice(
                                       hotel,
                                       room.roomName,
                                       plan,
@@ -175,25 +180,24 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                                     return { plan, price, isBase };
                                   });
                                   const hasAnyMeal = mealPlanOptions.some(
-                                    opt => opt.price !== 'N/A'
+                                    opt => opt.price !== '₹0'
                                   );
                                   if (!hasAnyMeal) {
                                     return (
-                                      <div className="text-sm text-gray-400 italic">
-                                        No meals available
+                                      <div className="text-sm italic text-red-500">
+                                        No meal plans available for this room.
                                       </div>
                                     );
                                   }
                                   return (
-                                    <div className="flex flex-col gap-2 items-end w-full">
+                                    <div className="flex w-full flex-col items-end gap-2">
                                       {mealPlanOptions.map(({ plan, price, isBase }) => {
                                         const isSelected =
-                                          isRoomSelected &&
-                                          selectedMealPlans[normalizedCity]?.[hotelId] === plan;
+                                          isRoomSelected && localSelectedMealPlan === plan;
                                         return (
                                           <div
                                             key={plan}
-                                            className={`flex justify-between items-center w-full bg-white border rounded px-2 py-2 md:px-3 md:py-2 cursor-pointer transition ${
+                                            className={`flex w-full cursor-pointer items-center justify-between rounded border bg-white px-2 py-2 transition md:px-3 md:py-2 ${
                                               isSelected
                                                 ? 'border-orange-500 ring-2 ring-orange-300'
                                                 : 'border-gray-200'
@@ -201,30 +205,15 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                                             style={{ minHeight: '36px' }}
                                             onClick={e => {
                                               e.stopPropagation();
-                                              dispatch(
-                                                setSelectedRoom({
-                                                  city: normalizedCity,
-                                                  hotelId,
-                                                  room,
-                                                })
-                                              );
-                                              dispatch(
-                                                setSelectedMealPlan({
-                                                  city: normalizedCity,
-                                                  hotelId,
-                                                  mealPlan: plan,
-                                                })
-                                              );
+                                              handleMealPlanClick(plan);
                                             }}
                                           >
-                                            <span className="text-xs md:text-sm font-semibold text-gray-700">
+                                            <span className="text-xs font-semibold text-gray-700 md:text-sm">
                                               {plan}
                                             </span>
-                                            <span className="text-base md:text-lg font-bold text-orange-600 text-right">
-                                              {price}
-                                            </span>
-                                            <span className="text-base md:text-lg font-bold text-orange-600 text-right">
-                                              {isBase && price !== 'N/A' && (
+                                            <span className="text-xs font-semibold text-orange-500 md:text-sm">
+                                              {price}{' '}
+                                              {isBase && price !== '₹0' && (
                                                 <span className="text-xs text-gray-500">
                                                   (Base Rate)
                                                 </span>
@@ -243,48 +232,11 @@ const ChangeHotelModal = ({ open, onClose, city, onHotelSelect }) => {
                       </div>
                     )}
                     <button
-                      className="mt-4 bg-orange-500 text-white font-semibold px-4 py-2 rounded hover:bg-orange-600 transition self-start disabled:opacity-50"
+                      className="mt-4 self-start rounded bg-orange-500 px-4 py-2 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-50"
                       disabled={
-                        !selectedRooms[normalizedCity]?.[hotelId] ||
-                        !selectedMealPlans[normalizedCity]?.[hotelId]
+                        !localSelectedHotelId || !localSelectedRoom || !localSelectedMealPlan
                       }
-                      onClick={() => {
-                        if (
-                          selectedRooms[normalizedCity]?.[hotelId] &&
-                          selectedMealPlans[normalizedCity]?.[hotelId]
-                        ) {
-                          const selectedRoom = selectedRooms[normalizedCity][hotelId];
-                          const selectedMealPlan = selectedMealPlans[normalizedCity][hotelId];
-                          const { price, isBase } = getRoomPrice(
-                            hotel,
-                            selectedRoom.roomName,
-                            selectedMealPlan,
-                            selectedDate,
-                            selectedRoom.baseRate
-                          );
-                          // Store the price as a number (remove currency symbol if present)
-                          const numericPrice =
-                            typeof price === 'string'
-                              ? Number(price.replace(/[^\d.]/g, ''))
-                              : price;
-                          // Store the price in the selectedRoom object in Redux
-                          dispatch(
-                            setSelectedRoom({
-                              city: normalizedCity,
-                              hotelId,
-                              room: { ...selectedRoom, price: numericPrice },
-                            })
-                          );
-                          toast.success('Hotel, room, and meal plan selected!');
-                          onHotelSelect({
-                            ...hotel,
-                            selectedRoom: { ...selectedRoom, price: numericPrice },
-                            selectedMealPlan,
-                            selectedPrice: price,
-                            isBaseRate: isBase,
-                          });
-                        }
-                      }}
+                      onClick={() => handleSelect(hotel)}
                     >
                       Select
                     </button>

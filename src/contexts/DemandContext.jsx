@@ -30,11 +30,36 @@ export const DemandProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const result = await fetchPackages();
-      // console.log('allpackages', result);
-      setPackages(result);
+      console.log('API Response:', result);
+      
+      // Handle the actual API response structure
+      let packagesData = [];
+      if (result && result.adds) {
+        // The API returns packages in "adds" field
+        packagesData = result.adds;
+      } else if (result && result.data) {
+        packagesData = result.data;
+      } else if (result && result.packages) {
+        packagesData = result.packages;
+      } else if (Array.isArray(result)) {
+        // Direct array response
+        packagesData = result;
+      }
+      
+      console.log('Extracted packages data:', packagesData);
+      
+      // Ensure packages is always an array
+      if (Array.isArray(packagesData)) {
+        setPackages(packagesData);
+        console.log('Successfully set packages:', packagesData.length);
+      } else {
+        console.warn('Packages data is not an array:', packagesData);
+        setPackages([]);
+      }
     } catch (err) {
       setError(err.message);
       console.error('Error fetching packages:', err);
+      setPackages([]); // Set empty array on error
     } finally {
       setLoading(false);
     }

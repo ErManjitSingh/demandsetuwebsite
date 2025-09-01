@@ -17,18 +17,18 @@ const Modal = ({ open, onClose, title, children }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop first, lower z-index */}
-      <div className="fixed inset-0 bg-black bg-opacity-40 z-0" onClick={onClose} />
+      <div className="fixed inset-0 z-0 bg-black bg-opacity-40" onClick={onClose} />
       {/* Modal content, higher z-index */}
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-6xl  h-[42rem]  p-6 relative flex flex-col z-10">
+      <div className="relative z-10 flex h-[42rem] w-full  max-w-6xl  flex-col rounded-lg bg-white p-6 shadow-lg">
         <button
-          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-xl font-bold"
+          className="absolute right-2 top-2 text-xl font-bold text-gray-500 hover:text-gray-700"
           onClick={onClose}
           aria-label="Close"
         >
           &times;
         </button>
-        {title && <h3 className="text-xl font-semibold mb-4">{title}</h3>}
-        <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
+        {title && <h3 className="mb-4 text-xl font-semibold">{title}</h3>}
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

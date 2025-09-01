@@ -4,19 +4,19 @@ import { Link } from 'react-router-dom';
 export function SignUp() {
   return (
     <section className="m-8 flex">
-      <div className="w-2/5 h-full hidden lg:block">
-        <img src="/img/pattern.png" className="h-full w-full object-cover rounded-3xl" />
+      <div className="hidden h-full w-2/5 lg:block">
+        <img src="/img/pattern.png" className="h-full w-full rounded-3xl object-cover" />
       </div>
-      <div className="w-full lg:w-3/5 flex flex-col items-center justify-center">
+      <div className="flex w-full flex-col items-center justify-center lg:w-3/5">
         <div className="text-center">
-          <Typography variant="h2" className="font-bold mb-4">
+          <Typography variant="h2" className="mb-4 font-bold">
             Join Us Today
           </Typography>
           <Typography variant="paragraph" color="blue-gray" className="text-lg font-normal">
             Enter your email and password to register.
           </Typography>
         </div>
-        <form className="mt-8 mb-2 mx-auto w-80 max-w-screen-lg lg:w-1/2">
+        <form className="mx-auto mb-2 mt-8 w-80 max-w-screen-lg lg:w-1/2">
           <div className="mb-1 flex flex-col gap-6">
             <Typography variant="small" color="blue-gray" className="-mb-3 font-medium">
               Your email
@@ -40,7 +40,7 @@ export function SignUp() {
                 I agree the&nbsp;
                 <a
                   href="#"
-                  className="font-normal text-black transition-colors hover:text-gray-900 underline"
+                  className="font-normal text-black underline transition-colors hover:text-gray-900"
                 >
                   Terms and Conditions
                 </a>
@@ -52,11 +52,11 @@ export function SignUp() {
             Register Now
           </Button>
 
-          <div className="space-y-4 mt-8">
+          <div className="mt-8 space-y-4">
             <Button
               size="lg"
               color="white"
-              className="flex items-center gap-2 justify-center shadow-md"
+              className="flex items-center justify-center gap-2 shadow-md"
               fullWidth
             >
               <svg
@@ -95,7 +95,7 @@ export function SignUp() {
             <Button
               size="lg"
               color="white"
-              className="flex items-center gap-2 justify-center shadow-md"
+              className="flex items-center justify-center gap-2 shadow-md"
               fullWidth
             >
               <img src="/img/twitter-logo.svg" height={24} width={24} alt="" />
@@ -104,10 +104,10 @@ export function SignUp() {
           </div>
           <Typography
             variant="paragraph"
-            className="text-center text-blue-gray-500 font-medium mt-4"
+            className="text-blue-gray-500 mt-4 text-center font-medium"
           >
             Already have an account?
-            <Link to="/sign-in" className="text-gray-900 ml-1">
+            <Link to="/sign-in" className="ml-1 text-gray-900">
               Sign in
             </Link>
           </Typography>

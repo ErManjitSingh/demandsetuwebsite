@@ -77,8 +77,8 @@ const StaysTabContent = ({ staysData, stayCities }) => {
   };
 
   return (
-    <div className="w-full my-6 p-6 bg-gray-50 rounded-lg">
-      <h2 className="text-3xl font-bold text-orange-500 mb-4">Stays</h2>
+    <div className="my-6 w-full rounded-lg bg-gray-50 p-6">
+      <h2 className="mb-4 text-3xl font-bold text-orange-500">Stays</h2>
       <div className="flex flex-col gap-8">
         {groups.map((group, idx) => {
           // Get the city for this group from stayCities (itineraryDays)
@@ -95,17 +95,16 @@ const StaysTabContent = ({ staysData, stayCities }) => {
           if (
             selectedHotel &&
             selectedRooms[normalizedCity] &&
-            selectedRooms[normalizedCity][selectedHotel.basicInfo?.propertyName]
+            selectedRooms[normalizedCity][selectedHotel._id]
           ) {
-            selectedRoom = selectedRooms[normalizedCity][selectedHotel.basicInfo?.propertyName];
+            selectedRoom = selectedRooms[normalizedCity][selectedHotel._id];
           }
           if (
             selectedHotel &&
             selectedMealPlans[normalizedCity] &&
-            selectedMealPlans[normalizedCity][selectedHotel.basicInfo?.propertyName]
+            selectedMealPlans[normalizedCity][selectedHotel._id]
           ) {
-            selectedMealPlan =
-              selectedMealPlans[normalizedCity][selectedHotel.basicInfo?.propertyName];
+            selectedMealPlan = selectedMealPlans[normalizedCity][selectedHotel._id];
           }
 
           // Room and meal display logic
@@ -129,17 +128,17 @@ const StaysTabContent = ({ staysData, stayCities }) => {
           return (
             <div
               key={idx}
-              className="bg-white rounded-xl shadow-lg p-4 border-2 border-orange-100 flex flex-col md:flex-row gap-4 md:gap-8"
+              className="flex flex-col gap-4 rounded-xl border-2 border-orange-100 bg-white p-4 shadow-lg md:flex-row md:gap-8"
             >
               {/* Left: Image and badge */}
-              <div className="md:w-1/3 w-full flex flex-col items-center">
-                <div className="flex w-full justify-between items-center mb-2">
-                  <span className="bg-orange-500 text-white text-base font-bold px-4 py-1 rounded-full">
+              <div className="flex w-full flex-col items-center md:w-1/3">
+                <div className="mb-2 flex w-full items-center justify-between">
+                  <span className="rounded-full bg-orange-500 px-4 py-1 text-base font-bold text-white">
                     {dayLabel}
                   </span>
                   {/* Optionally, add date range if available */}
                   {hotelToShow.checkIn && hotelToShow.checkOut && (
-                    <span className="bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1 rounded-full">
+                    <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
                       {hotelToShow.checkIn} - {hotelToShow.checkOut}
                     </span>
                   )}
@@ -149,22 +148,22 @@ const StaysTabContent = ({ staysData, stayCities }) => {
                   alt={capitalizeWords(
                     hotelToShow.hotelName || hotelToShow.basicInfo?.propertyName
                   )}
-                  className="w-full h-40 md:h-44 object-cover rounded-lg border border-orange-200 mb-2"
+                  className="mb-2 h-40 w-full rounded-lg border border-orange-200 object-cover md:h-44"
                 />
-                <div className="flex items-center gap-1 mt-1">
-                  <span className="bg-black/80 text-white text-xs px-2 py-1 rounded flex items-center gap-1">
+                <div className="mt-1 flex items-center gap-1">
+                  <span className="flex items-center gap-1 rounded bg-black/80 px-2 py-1 text-xs text-white">
                     <span className="mr-1">★</span>
                     {hotelToShow.rating || hotelToShow.basicInfo?.hotelStarRating || 'N/A'}
                   </span>
                 </div>
-                <div className="text-base font-semibold text-center mt-2">
+                <div className="mt-2 text-center text-base font-semibold">
                   {capitalizeWords(hotelToShow.hotelName || hotelToShow.basicInfo?.propertyName)}
                 </div>
               </div>
               {/* Right: Details */}
-              <div className="md:w-2/3 w-full flex flex-col justify-center gap-2">
-                <div className="flex items-center gap-2 mb-2">
-                  <Hotel className="text-orange-500 w-5 h-5" />
+              <div className="flex w-full flex-col justify-center gap-2 md:w-2/3">
+                <div className="mb-2 flex items-center gap-2">
+                  <Hotel className="h-5 w-5 text-orange-500" />
                   <span className="text-lg font-semibold text-gray-800">
                     {capitalizeWords(
                       hotelToShow.propertyName || hotelToShow.basicInfo?.propertyName
@@ -172,7 +171,7 @@ const StaysTabContent = ({ staysData, stayCities }) => {
                   </span>
                 </div>
                 {/* Check-in/out, nights, etc. */}
-                <div className="flex flex-wrap gap-2 mb-2">
+                <div className="mb-2 flex flex-wrap gap-2">
                   {hotelToShow.checkIn && (
                     <span className="text-sm text-gray-600">Check In: {hotelToShow.checkIn}</span>
                   )}
@@ -185,12 +184,12 @@ const StaysTabContent = ({ staysData, stayCities }) => {
                 </div>
                 {/* Meal Plan */}
                 {uniqueMeals.length > 0 && (
-                  <div className="flex flex-row flex-wrap items-center gap-2 bg-green-50 border border-green-200 rounded px-3 py-2 mb-2">
+                  <div className="mb-2 flex flex-row flex-wrap items-center gap-2 rounded border border-green-200 bg-green-50 px-3 py-2">
                     <span className="font-semibold text-gray-700">Meal Plan:</span>
-                    <span className="text-green-500 font-semibold">{uniqueMeals.join(', ')}</span>
-                    <span className="text-green-500 font-semibold flex items-center gap-1">
+                    <span className="font-semibold text-green-500">{uniqueMeals.join(', ')}</span>
+                    <span className="flex items-center gap-1 font-semibold text-green-500">
                       <svg
-                        className="w-4 h-4 inline-block"
+                        className="inline-block h-4 w-4"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
@@ -204,22 +203,22 @@ const StaysTabContent = ({ staysData, stayCities }) => {
                 )}
                 {/* Room Type */}
                 {uniqueRoomNames.length > 0 && (
-                  <div className="flex items-center gap-2 bg-gray-100 border border-gray-200 rounded px-3 py-2 mb-2">
+                  <div className="mb-2 flex items-center gap-2 rounded border border-gray-200 bg-gray-100 px-3 py-2">
                     <span className="font-semibold text-gray-700">Room Type:</span>
-                    <span className="text-gray-800 font-semibold">
+                    <span className="font-semibold text-gray-800">
                       {uniqueRoomNames.join(', ')}
                     </span>
                   </div>
                 )}
                 {/* Change hotel/room buttons */}
-                <div className="flex gap-2 mt-2">
+                <div className="mt-2 flex gap-2">
                   <button
-                    className="bg-orange-500  text-white font-semibold px-3 py-1 rounded hover:bg-orange-600 transition"
+                    className="rounded  bg-orange-500 px-3 py-1 font-semibold text-white transition hover:bg-orange-600"
                     onClick={() => handleOpenModal(city)}
                   >
                     CHANGE HOTEL
                   </button>
-                  <button className="bg-gray-50 text-orange-500 font-semibold px-3 py-1 rounded hover:bg-orange-200 transition">
+                  <button className="rounded bg-gray-50 px-3 py-1 font-semibold text-orange-500 transition hover:bg-orange-200">
                     CHANGE ROOM
                   </button>
                 </div>

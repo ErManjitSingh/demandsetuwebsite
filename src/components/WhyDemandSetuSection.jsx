@@ -1,71 +1,63 @@
-import WhyDemandSetuFooterBanner from './WhyDemandSetuFooterBanner';
-import { Instagram, Facebook, Twitter, Linkedin, Youtube } from 'lucide-react';
+import { Instagram, Facebook, Twitter, Linkedin, Youtube, Users, Building2, Award, Shield, Clock, MapPin } from 'lucide-react';
 
 const WhyDemandSetuSection = () => {
   return (
     <>
-      <section className="pt-12 pb-12 bg-orange-500">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
+      {/* Top Why Demandsetu Section */}
+      <section className="bg-orange-500 pb-12 pt-12">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="grid grid-cols-1 items-center gap-8 sm:grid-cols-2">
             <div>
-              <h3 className="text-5xl font-bold mb-4 text-white text-center sm:text-left">
-                Why Demandsetu tours ?
+              <h3 className="mb-4 text-center text-5xl font-bold text-white sm:text-left">
+                Why Demandsetu Tours?
               </h3>
-              <h5 className="mb-6 text-2xl font-bold text-white">
+              <h5 className="mb-6 text-2xl font-semibold text-white">
                 We have experience to deal with metropolitan cities with 150+ ground team suppliers.
               </h5>
             </div>
             <div className="text-center">
               <div className="inline-block">
-                <div className="w-32 h-32 bg-orange-200 rounded-full flex items-center justify-center m-4">
-                  <div className="text-6xl">🧑‍💼</div>
+                <div className="m-4 flex h-32 w-32 items-center justify-center rounded-full bg-orange-200">
+                  <Users className="h-16 w-16 text-orange-600" />
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <WhyDemandSetuFooterBanner />
       </section>
 
-      <footer className="bg-orange-500 text-white pt-8 pb-8">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-wrap justify-center gap-6 mb-6">
-            <a
-              href="#"
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
-            >
-              <Instagram className="w-5 h-5 text-black" />
-            </a>
-            <a
-              href="#"
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
-            >
-              <Facebook className="w-5 h-5 text-black" />
-            </a>
-            <a
-              href="#"
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
-            >
-              <Twitter className="w-5 h-5 text-black" />
-            </a>
-            <a
-              href="#"
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
-            >
-              <Linkedin className="w-5 h-5 text-black" />
-            </a>
-            <a
-              href="#"
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center no-underline transition-all duration-300 transform hover:scale-110 active:scale-95"
-            >
-              <Youtube className="w-5 h-5 text-black" />
-            </a>
+      {/* Footer */}
+      {/* <footer className="bg-gray-900 pb-8 pt-8 text-white">
+        <div className="mx-auto max-w-7xl px-4">
+          {/* Social Icons */}
+          {/* <div className="mb-6 flex flex-wrap justify-center gap-6">
+            {[
+              { Icon: Instagram, href: '#' },
+              { Icon: Facebook, href: '#' },
+              { Icon: Twitter, href: '#' },
+              { Icon: Linkedin, href: '#' },
+              { Icon: Youtube, href: '#' },
+            ].map(({ Icon, href }, idx) => (
+              <a
+                key={idx}
+                href={href}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 hover:scale-110 active:scale-95"
+              >
+                <Icon className="h-5 w-5" />
+              </a>
+            ))}
+          </div> */}
+
+          {/* Copyright */}
+          {/* <div className="text-center text-sm font-medium text-gray-300">
+            <p>© 2025 Demandsetu Tours. All rights reserved.</p>
+            <p className="mt-1 text-xs max-w-2xl mx-auto leading-snug">
+              The content and images used on this site are copyright protected and copyrights
+              vest with the respective owners. Unauthorized use is prohibited and punishable by law.
+            </p>
           </div>
-          <div className="text-center text-sm text-white font-bold">
-            <p className="m-0">© 2024 Demandstu Tours. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+        </div> */}
+      {/* // </footer> */} 
     </>
   );
 };

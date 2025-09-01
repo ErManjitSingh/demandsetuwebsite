@@ -9,21 +9,21 @@ const FAQAccordion = ({ faqs = [] }) => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 md:px-0">
+    <div className="mx-auto w-full max-w-7xl px-2 md:px-0">
       {faqs.map((faq, idx) => (
         <div key={faq._id || idx} className="mb-4 border-b border-gray-300">
           <button
-            className="w-full flex justify-between items-center py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 transition-colors"
+            className="flex w-full items-center justify-between py-4 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             aria-expanded={openIndex === idx}
             aria-controls={`faq-panel-${idx}`}
             onClick={() => toggleIndex(idx)}
           >
             <span
-              className="text-base md:text-lg font-medium text-gray-900"
+              className="text-base font-medium text-gray-900 md:text-lg"
               dangerouslySetInnerHTML={{ __html: faq.question }}
             />
             <svg
-              className={`w-5 h-5 ml-2 transform transition-transform duration-300 ${
+              className={`ml-2 h-5 w-5 transform transition-transform duration-300 ${
                 openIndex === idx ? 'rotate-180' : ''
               }`}
               fill="none"
@@ -52,7 +52,7 @@ const FAQAccordion = ({ faqs = [] }) => {
           >
             <div
               ref={el => (answerRefs.current[idx] = el)}
-              className="text-gray-700 text-sm md:text-base px-1 pb-4"
+              className="px-1 pb-4 text-sm text-gray-700 md:text-base"
               dangerouslySetInnerHTML={{ __html: faq.answer }}
             />
           </div>

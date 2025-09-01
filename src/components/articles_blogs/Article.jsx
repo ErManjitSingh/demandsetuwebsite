@@ -31,28 +31,28 @@ const Article = ({ title, mainContent }) => {
       if (domNode.type === 'tag') {
         if (domNode.name === 'h1') {
           return (
-            <h1 className="text-3xl font-bold text-orange-500 md:text-4xl mb-6">
+            <h1 className="mb-6 text-3xl font-bold text-orange-500 md:text-4xl">
               {domToReact(domNode.children, parserOptions)}
             </h1>
           );
         }
         if (domNode.name === 'h2') {
           return (
-            <h2 className="text-3xl font-bold text-orange-500 md:text-4xl mb-6">
+            <h2 className="mb-6 text-3xl font-bold text-orange-500 md:text-4xl">
               {domToReact(domNode.children, parserOptions)}
             </h2>
           );
         }
         if (domNode.name === 'h3') {
           return (
-            <h3 className="text-xl font-bold text-orange-500 mb-2 mt-6">
+            <h3 className="mb-2 mt-6 text-xl font-bold text-orange-500">
               {domToReact(domNode.children, parserOptions)}
             </h3>
           );
         }
         if (domNode.name === 'p') {
           return (
-            <p className="leading-relaxed mt-2 mb-2">
+            <p className="mb-2 mt-2 leading-relaxed">
               {domToReact(domNode.children, parserOptions)}
             </p>
           );
@@ -88,7 +88,7 @@ const Article = ({ title, mainContent }) => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto my-20 px-4">
+    <div className="mx-auto my-20 max-w-7xl px-4">
       <div className="flex flex-col gap-8">
         <h1 className="text-3xl font-bold text-orange-500 md:text-4xl">Best {title}</h1>
         {!isExpanded && (
@@ -97,7 +97,7 @@ const Article = ({ title, mainContent }) => {
             <button
               ref={readMoreRef}
               onClick={() => setIsExpanded(true)}
-              className="bg-orange-500 text-white px-6 py-2 rounded-md hover:bg-orange-600 transition-colors self-start mt-4"
+              className="mt-4 self-start rounded-md bg-orange-500 px-6 py-2 text-white transition-colors hover:bg-orange-600"
             >
               Read More
             </button>
@@ -108,7 +108,7 @@ const Article = ({ title, mainContent }) => {
             <div>{parse(stripFirstHeading(mainContent), parserOptions)}</div>
             <button
               onClick={handleShowLess}
-              className="bg-orange-500 text-white px-6 py-2 rounded-md hover:bg-orange-600 transition-colors self-start mt-4"
+              className="mt-4 self-start rounded-md bg-orange-500 px-6 py-2 text-white transition-colors hover:bg-orange-600"
             >
               Show Less
             </button>

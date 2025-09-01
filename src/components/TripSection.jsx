@@ -1,6 +1,7 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Phone, MapPin, Calendar, Star, Users, ArrowRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { IMAGES } from '../constants/images';
 
 const TripSection = ({
   title,
@@ -10,45 +11,63 @@ const TripSection = ({
   cardKey = 'id',
   customTitleClass = '',
 }) => {
+  const navigate = useNavigate();
+
+  const handleCardClick = (tripId) => {
+    navigate(`/product/${tripId}`);
+  };
+
+  const handleButtonClick = (e, tripId) => {
+    e.stopPropagation(); // Prevent the card click event
+    navigate(`/product/${tripId}`);
+  };
+
   return (
     <div className="relative">
       <section
-        className="relative h-[300px] pt-12 pb-4 bg-cover bg-center"
+        className="relative h-[300px] bg-cover bg-center pb-4 pt-12"
         style={{ backgroundImage: `url('${backgroundImage}')` }}
       >
-        <div className="absolute inset-0 z-10"></div>
-        <div className="relative z-20 max-w-7xl mx-auto px-4 text-center pt-8">
+        <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/40 to-black/20"></div>
+        <div className="relative z-20 mx-auto max-w-full px-4 lg:px-8 pt-8 text-center">
           <h2
             className={
               customTitleClass
                 ? customTitleClass
-                : 'text-4xl font-bold text-white m-0 drop-shadow-md font-cursive'
+                : 'font-cursive m-0 text-4xl font-bold text-white drop-shadow-md'
             }
           >
             {title}
           </h2>
+          <p className="mt-2 text-lg text-white/90">
+            Discover amazing packages for your next adventure
+          </p>
         </div>
       </section>
-      <div className="relative -mt-[150px] z-30 max-w-7xl mx-auto px-4 pb-12">
-        <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-2 md:px-4 mr-2 ml-2">
+      
+      <div className="relative z-30 mx-auto -mt-[150px] max-w-full px-4 lg:px-8 pb-16">
+        {/* Navigation Arrows */}
+        <div className="absolute inset-y-0 left-0 right-0 ml-2 mr-2 flex items-center justify-between px-2 md:px-4">
           <button
             onClick={() => scroll.scrollCards('left')}
-            className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40"
+            className="z-40 rounded-full bg-white/90 p-3 text-gray-800 shadow-lg transition-all duration-300 hover:bg-white hover:shadow-xl active:scale-95 md:p-4"
             aria-label="Scroll left"
           >
-            <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
+            <ChevronLeft className="h-6 w-6 md:h-8 md:w-8" />
           </button>
           <button
             onClick={() => scroll.scrollCards('right')}
-            className="bg-white/90 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 z-40 "
+            className="z-40 rounded-full bg-white/90 p-3 text-gray-800 shadow-lg transition-all duration-300 hover:bg-white hover:shadow-xl active:scale-95 md:p-4"
             aria-label="Scroll right"
           >
-            <ChevronRight className="w-6 h-6 md:w-8 md:h-8" />
+            <ChevronRight className="h-6 w-6 md:h-8 md:w-8" />
           </button>
         </div>
+        
+        {/* Package Cards */}
         <div
           ref={scroll.containerRef}
-          className={`flex overflow-x-auto gap-6 py-4 scroll-smooth snap-x snap-mandatory scrollbar-hide  ${
+          className={`flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth py-3 scrollbar-hide ${
             scroll.isDragging ? 'cursor-grabbing' : 'cursor-grab'
           } select-none`}
           style={{
@@ -65,36 +84,122 @@ const TripSection = ({
           onMouseLeave={scroll.handleMouseLeave}
         >
           {trips?.map(trip => (
-            <Link
+            <div
               key={trip[cardKey]}
-              to={`/product/${trip.id}`}
-              className="cursor-pointer flex-none w-52 sm:w-56 md:w-60 lg:w-64 flex flex-col bg-white rounded-2xl shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl select-none snap-start"
+              onClick={() => handleCardClick(trip.id)}
+              className="group flex w-72 flex-none cursor-pointer select-none snap-start flex-col rounded-xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:w-80 md:w-84 lg:w-88 xl:w-96 relative active:scale-95"
             >
-              <div className="relative w-full h-72 rounded-2xl overflow-hidden">
-                <img src={trip.image} alt={trip.title} className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                  <h3 className="text-lg md:text-xl font-semibold text-white text-center drop-shadow-md">
-                    {trip.title}
-                  </h3>
-                </div>
+              {/* Click indicator - subtle overlay */}
+              <div className="absolute inset-0 rounded-xl bg-orange-500/0 group-hover:bg-orange-500/5 transition-all duration-300 pointer-events-none" />
+              
+              {/* Click anywhere hint - more prominent */}
+              <div className="absolute top-3 right-3 bg-orange-500 text-white text-xs font-medium px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none shadow-lg">
+                Click anywhere to view
               </div>
-              <div className="flex flex-col flex-grow p-4 ">
-                {/* because i dont want to show that title in the image so later i will remove this */}
-                {/* <h3 className="text-lg md:text-xl font-semibold text-orange-500  drop-shadow-md">
-                {trip.title}
-              </h3> */}
-                <p className="text-orange-500 font-semibold text-sm">{trip.duration}</p>
-                <p className="text-gray-600 text-sm flex-grow mt-1">{trip.subtitle}</p>
-                <div className="mt-4 flex items-center space-x-2">
-                  <Phone className="w-6 h-6" />
-                  <button className="flex-1 flex items-center justify-center gap-2 bg-orange-500 text-white px-2 py-2 rounded-full text-sm font-semibold transition-colors duration-300 hover:bg-orange-600">
-                    <span>{trip.buttonText || 'Request Callback'}</span>
+              
+              {/* Image Section */}
+              <div className="relative h-56 w-full overflow-hidden rounded-t-xl">
+                <img
+                  src={trip.image || IMAGES.HIGH_QUALITY.MOUNTAIN_1}
+                  alt={trip.title}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                
+                {/* Overlay with package info */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent">
+                  <div className="absolute bottom-0 left-0 right-0 p-3">
+                    <div className="flex items-center justify-between text-white">
+                      <div className="flex items-center gap-1.5">
+                        <Star className="h-3.5 w-3.5 text-yellow-400 fill-current" />
+                        <span className="text-xs font-medium">4.8</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5" />
+                        <span className="text-xs font-medium">Group</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Duration Badge */}
+                <div className="absolute top-3 left-3 rounded-full bg-orange-500 px-2 py-1 text-xs font-semibold text-white shadow-md">
+                  {trip.duration || '3D/2N'}
+                </div>
+                
+                {/* Price Badge (if available) */}
+                {trip.price && (
+                  <div className="absolute top-3 right-3 rounded-full bg-green-500 px-2 py-1 text-xs font-semibold text-white shadow-md">
+                    ₹{trip.price}
+                  </div>
+                )}
+              </div>
+              
+              {/* Content Section */}
+              <div className="flex flex-grow flex-col p-4 relative z-10">
+                {/* Package Title */}
+                <h3 className="mb-2 text-lg font-bold text-gray-800 line-clamp-2 group-hover:text-orange-600 transition-colors duration-300">
+                  {trip.title}
+                </h3>
+                
+                {/* Package Details */}
+                <div className="mb-3 space-y-1.5 text-sm text-gray-600">
+                  {trip.subtitle && (
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-orange-500" />
+                      <span className="line-clamp-1 text-xs">{trip.subtitle}</span>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-orange-500" />
+                    <span className="text-xs">{trip.duration || '3 Days / 2 Nights'}</span>
+                  </div>
+                  
+                  {/* Additional features if available */}
+                  {trip.features && (
+                    <div className="flex flex-wrap gap-1.5 pt-1.5">
+                      {trip.features.slice(0, 3).map((feature, index) => (
+                        <span 
+                          key={index}
+                          className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
+                        >
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                {/* Action Buttons */}
+                <div className="mt-auto space-y-2">
+                  {/* Primary CTA Button - Now properly clickable */}
+                  <button
+                    onClick={(e) => handleButtonClick(e, trip.id)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-2.5 font-semibold text-white transition-all duration-300 hover:from-orange-600 hover:to-orange-700 hover:shadow-md active:scale-95 relative z-20 text-sm"
+                  >
+                    <span>View Details</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </button>
+                  
+                  {/* Secondary Action */}
+                  <div className="flex items-center justify-center gap-1.5 text-xs text-gray-500">
+                    <Phone className="h-3.5 w-3.5" />
+                    <span>Call for Customization</span>
+                  </div>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
+        
+        {/* View All Button */}
+        {trips && trips.length > 0 && (
+          <div className="mt-8 text-center">
+            <button className="rounded-full border-2 border-orange-500 px-8 py-3 font-semibold text-orange-500 transition-all duration-300 hover:bg-orange-500 hover:text-white hover:shadow-lg">
+              View All {title}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

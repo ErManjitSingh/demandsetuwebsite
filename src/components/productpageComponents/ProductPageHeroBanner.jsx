@@ -1,41 +1,87 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 
 const dubaiImages = [
-  'https://images.unsplash.com/photo-1740295522395-20f5bf45b67d?&auto=format&fit=crop&w=1920&q=80', // Desert with vehicles
-  'https://images.unsplash.com/photo-1590687792889-b197ec8d71d5?&auto=format&fit=crop&w=1920&q=80', // City skyline sunset
-  'https://images.unsplash.com/photo-1688671525781-d9447cf1abd2?&auto=format&fit=crop&w=1920&q=80', // Burj Khalifa skyline
-  'https://images.unsplash.com/photo-1700022319208-eefb7b8afaac?&auto=format&fit=crop&w=1920&q=80', // Dubai Marina at night
-  'https://images.unsplash.com/photo-1462007895615-c8c073bebcd8?&auto=format&fit=crop&w=1920&q=80', // Downtown Dubai
+  "/img12sea.webp",
+  "/img9sunrise.webp",
+  "/img11snow.webp",
+  "/img8fuji.webp",
+  "/img7japan.webp",
+  "/img8thailand.webp",
 ];
 
-const ProductPageHeroBanner = () => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+const ROTATION_INTERVAL = 3000; // 3 seconds
 
-  // Preload all images
+const ProductPageHeroBanner = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const intervalRef = useRef(null);
+
+  // Preload images
   useEffect(() => {
-    dubaiImages.forEach(src => {
-      const img = new window.Image();
+    dubaiImages.forEach((src) => {
+      const img = new Image();
       img.src = src;
     });
   }, []);
 
+  const nextImage = () => {
+    setCurrentIndex((prev) => (prev + 1) % dubaiImages.length);
+  };
+
+  const startRotation = () => {
+    stopRotation();
+    intervalRef.current = setInterval(nextImage, ROTATION_INTERVAL);
+  };
+
+  const stopRotation = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  };
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex(prevIndex => (prevIndex + 1) % dubaiImages.length);
-    }, 6000);
-    return () => clearInterval(interval);
+    startRotation();
+    return stopRotation;
   }, []);
 
   return (
-    <section className="relative h-[45rem]">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ease-in-out"
-        style={{
-          backgroundImage: `url('${dubaiImages[currentImageIndex]}')`,
+    <section className="relative h-[45rem] overflow-hidden z-0">
+  {/* Images Stack */}
+  {dubaiImages.map((src, index) => (
+    <img
+      key={index}
+      src={src}
+      alt={`Slide ${index + 1}`}
+      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+        index === currentIndex ? "opacity-100 z-0" : "opacity-0 z-0"
+      }`}
+    />
+  ))}
+
+  {/* Overlay */}
+  <div className="absolute inset-0 bg-black/30 z-10" />
+
+  {/* Counter */}
+  <div className="absolute bottom-4 right-4 bg-black/60 text-white px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm z-20">
+    {currentIndex + 1} / {dubaiImages.length}
+  </div>
+
+  {/* Dots */}
+  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2 z-20">
+    {dubaiImages.map((_, idx) => (
+      <button
+        key={idx}
+        onClick={() => {
+          setCurrentIndex(idx);
+          startRotation();
         }}
+        className={`w-3 h-3 rounded-full transition-all duration-300 ${
+          idx === currentIndex
+            ? "bg-white scale-125"
+            : "bg-white/50 hover:bg-white/75"
+        }`}
       />
-      <div className="absolute inset-0 bg-black/30" />
-    </section>
+    ))}
+  </div>
+</section>
+
   );
 };
 

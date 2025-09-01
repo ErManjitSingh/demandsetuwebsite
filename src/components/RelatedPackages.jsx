@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
-import TripSection from './TripSection';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-// --- useDragScroll hook copied from ListingPage.jsx ---
 const useDragScroll = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -26,21 +25,17 @@ const useDragScroll = () => {
 
   const handleMouseUp = () => {
     setIsDragging(false);
-    if (containerRef.current) {
-      containerRef.current.classList.remove('select-none');
-    }
+    containerRef.current?.classList.remove('select-none');
   };
 
   const handleMouseLeave = () => {
     setIsDragging(false);
-    if (containerRef.current) {
-      containerRef.current.classList.remove('select-none');
-    }
+    containerRef.current?.classList.remove('select-none');
   };
 
   const scrollCards = direction => {
     if (containerRef.current) {
-      const scrollAmount = direction === 'left' ? -320 : 320;
+      const scrollAmount = direction === 'left' ? -420 : 420;
       containerRef.current.scrollBy({
         left: scrollAmount,
         behavior: 'smooth',
@@ -50,7 +45,6 @@ const useDragScroll = () => {
 
   return {
     containerRef,
-    isDragging,
     handleMouseDown,
     handleMouseMove,
     handleMouseUp,
@@ -58,93 +52,101 @@ const useDragScroll = () => {
     scrollCards,
   };
 };
-// --- end useDragScroll ---
 
 const relatedPackages = [
   {
     id: 1,
-    image:
-      'https://images.pexels.com/photos/3467921/pexels-photo-3467921.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/3467921/pexels-photo-3467921.jpeg?auto=compress&cs=tinysrgb&w=600',
     title: 'Himalayan Adventure',
     duration: '7 Days',
     subtitle: 'Explore the majestic Himalayas with guided treks and local experiences.',
   },
   {
     id: 2,
-    image:
-      'https://images.pexels.com/photos/2174656/pexels-photo-2174656.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/2174656/pexels-photo-2174656.jpeg?auto=compress&cs=tinysrgb&w=600',
     title: 'Beachside Bliss',
     duration: '5 Days',
     subtitle: 'Relax on pristine beaches and enjoy water sports in Goa.',
   },
   {
     id: 3,
-    image:
-      'https://images.pexels.com/photos/2314983/pexels-photo-2314983.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/2314983/pexels-photo-2314983.jpeg?auto=compress&cs=tinysrgb&w=600',
     title: 'Cultural Rajasthan',
     duration: '6 Days',
     subtitle: 'Experience the vibrant culture and palaces of Rajasthan.',
   },
   {
     id: 4,
-    image:
-      'https://images.pexels.com/photos/32547450/pexels-photo-32547450/free-photo-of-intricate-stone-pillars-of-ancient-temple-architecture.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/32547450/pexels-photo-32547450/free-photo-of-intricate-stone-pillars-of-ancient-temple-architecture.jpeg?auto=compress&cs=tinysrgb&w=600',
     title: 'Temple Trails',
     duration: '4 Days',
     subtitle: 'Visit ancient temples and spiritual sites across South India.',
   },
   {
     id: 5,
-    image:
-      'https://images.pexels.com/photos/5458388/pexels-photo-5458388.jpeg?auto=compress&cs=tinysrgb&w=600',
+    image: 'https://images.pexels.com/photos/5458388/pexels-photo-5458388.jpeg?auto=compress&cs=tinysrgb&w=600',
     title: 'Wildlife Safari',
     duration: '3 Days',
     subtitle: 'Experience the thrill of wildlife safaris in national parks.',
-  },
-  {
-    id: 6,
-    image:
-      'https://images.pexels.com/photos/2005300/pexels-photo-2005300.jpeg?auto=compress&cs=tinysrgb&w=600',
-    title: 'Backwaters of Kerala',
-    duration: '5 Days',
-    subtitle: 'Cruise through the serene backwaters and lush landscapes of Kerala.',
-  },
-  {
-    id: 7,
-    image:
-      'https://images.pexels.com/photos/169677/pexels-photo-169677.jpeg?auto=compress&cs=tinysrgb&w=600',
-    title: 'Desert Dunes',
-    duration: '4 Days',
-    subtitle: 'Camel rides and desert camping in the Thar Desert.',
-  },
-  {
-    id: 8,
-    image:
-      'https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=600',
-    title: 'Tea Gardens of Assam',
-    duration: '6 Days',
-    subtitle: 'Tour lush tea estates and enjoy local flavors in Assam.',
-  },
-  {
-    id: 9,
-    image:
-      'https://images.pexels.com/photos/417142/pexels-photo-417142.jpeg?auto=compress&cs=tinysrgb&w=600',
-    title: 'Sikkim Serenity',
-    duration: '7 Days',
-    subtitle: 'Discover the tranquil beauty and monasteries of Sikkim.',
   },
 ];
 
 const RelatedPackages = () => {
   const scroll = useDragScroll();
+
   return (
-    <TripSection
-      title="Related Packages"
-      trips={relatedPackages}
-      scroll={scroll}
-      cardKey="id"
-      customTitleClass="text-3xl font-bold m-0 font-cursive text-left text-orange-500"
-    />
+    <div className="relative max-w-[90rem] mx-auto px-6 py-12">
+      <h2 className="text-4xl font-bold text-orange-500 mb-8">
+        Related Packages
+      </h2>
+
+      {/* Scroll Buttons */}
+      <button
+        onClick={() => scroll.scrollCards('left')}
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-4 hover:scale-110 transition"
+      >
+        <ChevronLeft className="w-8 h-8 text-gray-800" />
+      </button>
+      <button
+        onClick={() => scroll.scrollCards('right')}
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-4 hover:scale-110 transition"
+      >
+        <ChevronRight className="w-8 h-8 text-gray-800" />
+      </button>
+
+      {/* Cards */}
+      <div
+        ref={scroll.containerRef}
+        onMouseDown={scroll.handleMouseDown}
+        onMouseMove={scroll.handleMouseMove}
+        onMouseUp={scroll.handleMouseUp}
+        onMouseLeave={scroll.handleMouseLeave}
+        className="flex gap-6 overflow-x-auto scrollbar-hide cursor-grab active:cursor-grabbing px-2 pb-4"
+      >
+        {relatedPackages.map(pkg => (
+          <div
+            key={pkg.id}
+            className="min-w-[340px] max-w-[360px] flex-shrink-0 bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl hover:scale-[1.03] transition-transform duration-300"
+          >
+            <div
+              className="h-64 bg-cover bg-center relative"
+              style={{ backgroundImage: `url(${pkg.image})` }}
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+              <span className="absolute bottom-3 left-3 text-white text-sm bg-orange-500 px-4 py-1 rounded-full shadow-md">
+                {pkg.duration}
+              </span>
+            </div>
+            <div className="p-5">
+              <h3 className="text-lg font-semibold text-gray-800">{pkg.title}</h3>
+              <p className="text-sm text-gray-600 mt-2 leading-relaxed">
+                {pkg.subtitle}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 };
 

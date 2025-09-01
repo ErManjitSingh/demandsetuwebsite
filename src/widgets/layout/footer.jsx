@@ -5,20 +5,20 @@ const year = new Date().getFullYear();
 
 export function Footer({ title, description, socials, menus, copyright }) {
   return (
-    <footer className="relative px-4 pt-8 pb-6">
+    <footer className="relative px-4 pb-6 pt-8">
       <div className="container mx-auto">
         <div className="flex flex-wrap pt-6 text-center lg:text-left">
           <div className="w-full px-4 lg:w-6/12">
             <Typography variant="h4" className="mb-4" color="blue-gray">
               {title}
             </Typography>
-            <Typography className="font-normal text-blue-gray-500 lg:w-2/5">
+            <Typography className="text-blue-gray-500 font-normal lg:w-2/5">
               {description}
             </Typography>
-            <div className="mx-auto mt-6 mb-8 flex justify-center gap-2 md:mb-0 lg:justify-start">
+            <div className="mx-auto mb-8 mt-6 flex justify-center gap-2 md:mb-0 lg:justify-start">
               {socials.map(({ color, name, path }) => (
                 <a key={name} href={path} target="_blank" rel="noopener noreferrer">
-                  <IconButton color="white" className="rounded-full shadow-none bg-transparent">
+                  <IconButton color="white" className="rounded-full bg-transparent shadow-none">
                     <Typography color={color}>
                       <i className={`fa-brands fa-${name}`} />
                     </Typography>
@@ -46,7 +46,7 @@ export function Footer({ title, description, socials, menus, copyright }) {
                         target="_blank"
                         rel="noreferrer"
                         variant="small"
-                        className="mb-2 block font-normal text-blue-gray-500 hover:text-blue-gray-700"
+                        className="text-blue-gray-500 hover:text-blue-gray-700 mb-2 block font-normal"
                       >
                         {item.name}
                       </Typography>
@@ -60,7 +60,7 @@ export function Footer({ title, description, socials, menus, copyright }) {
         <hr className="my-6 border-gray-300" />
         <div className="flex flex-wrap items-center justify-center md:justify-between">
           <div className="mx-auto w-full px-4 text-center">
-            <Typography variant="small" className="font-normal text-blue-gray-500">
+            <Typography variant="small" className="text-blue-gray-500 font-normal">
               {copyright}
             </Typography>
           </div>
