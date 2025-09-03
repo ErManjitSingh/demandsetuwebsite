@@ -20,6 +20,7 @@ export const useDemand = () => {
 // Provider component
 export const DemandProvider = ({ children }) => {
   const [packages, setPackages] = useState([]);
+  console.log('packages', packages);
   const [demands, setDemands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -30,7 +31,7 @@ export const DemandProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const result = await fetchPackages();
-      console.log('API Response:', result);
+      console.log('API fetchPackages:', result);
       
       // Handle the actual API response structure
       let packagesData = [];

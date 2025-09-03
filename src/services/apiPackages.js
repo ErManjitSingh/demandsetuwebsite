@@ -4,22 +4,35 @@ const API_HOST = 'https://pluto-hotel-server-15c83810c41c.herokuapp.com';
 const capitalizeFirst = str => str && str[0].toUpperCase() + str.slice(1).toLowerCase();
 
 // fetch all packages
-export const fetchPackages = async () => {
+// Fetch all data automatically with pagination
+export  const fetchPackages = async () => {
   try {
-    console.log('Fetching packages from:', `${API_HOST}/api/add/get`);
-    const response = await fetch(`${API_HOST}/api/add/get`);
-    console.log('Response status:', response.status);
-    console.log('Response headers:', response.headers);
     
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    let currentPage = 1;
+    let allData = [];
+    let hasMorePages = true;
+    
+    while (hasMorePages) {
+      const response = await fetch(`${API_HOST}/api/add/get?page=${currentPage}&limit=100`);
+      
+      if (!response.ok) {
+        throw new Error("Failed to fetch add data");
+      }
+      
+      const data = await response.json();
+      
+      allData = [...allData, ...data.adds];
+      
+      // Check if there are more pages
+      hasMorePages = data.pagination.hasNextPage;
+      currentPage++;
+      
+      // Update pagination state with the last page info
     }
     
-    const data = await response.json();
-    console.log('API Response data:', data);
-    return data;
+    return allData;
   } catch (error) {
-    console.error('Error in fetchPackages:', error);
+    console.error("Error fetching all add data:", error);
     throw error;
   }
 };

@@ -55,6 +55,16 @@ const destinationImages = {
   'hongkong': [
     '/images/hongkong.jpg',
     'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&auto=format&fit=crop&q=80'
+  ],
+  'sikkim': [
+    '/mountain.webp',
+    '/fog.webp',
+    '/himachal1.jpg',
+    '/himachal2.jpg',
+    '/img8fuji.webp',
+    '/img11snow.webp',
+    'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&auto=format&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&auto=format&fit=crop&q=80'
   ]
 };
 
@@ -191,15 +201,16 @@ const ListingPageHeroBanner = ({ title, images, destination, searchParams, packa
     currentImageIndex,
     currentImage: imagesToShow[currentImageIndex],
     isLocalImage: imagesToShow[currentImageIndex]?.startsWith('/'),
-    destinationImages: Object.keys(destinationImages)
+    destinationImages: Object.keys(destinationImages),
+    allImagesToShow: imagesToShow
   });
 
   return (
     <>
-      <section className="relative min-h-[34rem] pt-16 md:pt-20">
+      <section className="relative min-h-[34rem] pt-30 md:pt-20">
         {/* Summary Bar - Overlayed inside the Hero, attached to navbar */}
         {searchParams && packageData && (
-          <div className="absolute left-0 right-0 top-0 z-20 px-4 lg:px-8">
+          <div className="absolute left-0 right-0 top-0 z-20 mt-16 md:mt-20">
             <ProductPageFilterBar 
               packageData={packageData}
               searchParams={searchParams}
@@ -211,7 +222,7 @@ const ListingPageHeroBanner = ({ title, images, destination, searchParams, packa
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ease-in-out"
           style={{
-            backgroundImage: `url('${imagesToShow[currentImageIndex]}')`,
+            backgroundImage: `url('https://images.pexels.com/photos/33686332/pexels-photo-33686332.jpeg')`,
             backgroundPosition: 'center 20%',
           }}
           onError={(e) => {
@@ -220,6 +231,8 @@ const ListingPageHeroBanner = ({ title, images, destination, searchParams, packa
             setCurrentImageIndex((prev) => (prev + 1) % imagesToShow.length);
           }}
         />
+        {/* Debug: Show current image info */}
+        {console.log('🖼️ Current image:', imagesToShow[currentImageIndex], 'Index:', currentImageIndex)}
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50" />
         
         {/* Navigation Dots */}
@@ -236,7 +249,7 @@ const ListingPageHeroBanner = ({ title, images, destination, searchParams, packa
         </div>
 
         <div className="relative z-10 flex h-full items-center px-4 lg:px-8">
-          <div className="mx-auto mt-0 w-full max-w-full">
+          <div className="mx-auto mt-24 md:mt-28 w-full max-w-full">
           
           <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
             {/* Left Side - Enhanced Content */}
@@ -266,7 +279,7 @@ const ListingPageHeroBanner = ({ title, images, destination, searchParams, packa
 
             {/* Right Side - Compact Form (slightly smaller) */}
             <div className="w-full md:w-1/3">
-              <div className="rounded-xl bg-white/95 p-3 shadow-xl backdrop-blur-sm border border-gray-100 mb-6">
+              <div className="rounded-xl bg-white/95 p-3 shadow-xl backdrop-blur-sm border border-gray-100 mb-6 mt-4">
                 <div className="mb-1.5 text-center">
                   <h3 className="text-base font-bold text-gray-800">Get Custom Quote</h3>
                   <p className="text-xs text-gray-500">Plan your perfect adventure</p>

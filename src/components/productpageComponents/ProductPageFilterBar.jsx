@@ -145,10 +145,10 @@ const ProductPageFilterBar = ({ packageData, searchParams: propSearchParams, var
   const dynamicPrice = calculatePerPersonPrice();
 
   return (
-    <div className={`w-full relative ${variant === 'listing' ? 'pt-0 pb-2' : 'pt-0 pb-4'}`}>
+    <div className={`w-full relative ${variant === 'listing' ? 'pt-0 pb-2' : 'sticky top-16 md:top-20 z-[9998] pb-2 mt-16 md:mt-20'}`}>
       {/* Modern floating summary bar - Full width */}
       <div className="w-full relative z-10">
-        <div className={`${variant === 'listing' ? 'bg-white/95 backdrop-blur-md' : 'bg-white'} rounded-2xl border border-gray-200 shadow-lg p-3 md:p-4 ${variant === 'listing' ? 'mx-4 lg:mx-8' : 'mx-auto max-w-7xl'}`}>
+        <div className={`${variant === 'listing' ? 'bg-white/95 backdrop-blur-md' : 'bg-white'} rounded-none border border-gray-200 shadow-lg p-3 md:p-4 w-full`}>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 items-center">
             
             {/* STARTS FROM - Compact & Modern */}

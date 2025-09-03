@@ -376,7 +376,7 @@ const ListingPage = () => {
         key={`${stateParam}-${currentDemand?.title}`}
         title={`${stateParam?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Ladakh'} Tour Packages`}
         images={currentDemand?.images?.map(img => img.name) || []}
-        destination={stateParam?.replace(/_/g, ' ').toLowerCase() || 'ladakh'}
+        destination={stateParam?.replace(/_/g, ' ').toLowerCase() || 'sikkim'}
         searchParams={{
           date: searchDate,
           guests: searchGuests,
@@ -479,22 +479,32 @@ const ListingPage = () => {
         </div>
       </section>
 
-      {/* Upcoming Trips Banner */}
-      <section
-        className="relative my-8 bg-cover bg-center pb-12 pt-12"
-        style={{
-          backgroundImage: `url('${IMAGES.HIGH_QUALITY.MOUNTAIN_1}')`,
-        }}
-      >
-        <div className="absolute inset-0 bg-black/50"></div>
-        <div className="relative z-10 text-center">
-          <h2 className="font-cursive mb-4 text-5xl font-bold text-white">Upcoming Trips</h2>
-          <p className="text-xl text-white/90 mb-6">Book your spot for the next adventure</p>
-          <button className="rounded-full bg-orange-500 px-8 py-3 font-semibold text-white transition-all duration-300 hover:bg-orange-600 hover:shadow-lg">
-            Check Availability
-          </button>
-        </div>
-      </section>
+      {/* Upcoming Trips - Show State Packages */}
+      {domesticTrips && domesticTrips.length > 0 ? (
+        <TripSection
+          title={`Upcoming ${stateParam?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Sikkim'} Trips`}
+          backgroundImage={getDestinationImage(stateParam)}
+          trips={domesticTrips.slice(0, 6)} // Show first 6 packages
+          scroll={domesticScroll}
+          cardKey="id"
+        />
+      ) : (
+        <section
+          className="relative my-8 bg-cover bg-center pb-12 pt-12"
+          style={{
+            backgroundImage: `url('${IMAGES.HIGH_QUALITY.MOUNTAIN_1}')`,
+          }}
+        >
+          <div className="absolute inset-0 bg-black/50"></div>
+          <div className="relative z-10 text-center">
+            <h2 className="font-cursive mb-4 text-5xl font-bold text-white">Upcoming Trips</h2>
+            <p className="text-xl text-white/90 mb-6">Book your spot for the next adventure</p>
+            <button className="rounded-full bg-orange-500 px-8 py-3 font-semibold text-white transition-all duration-300 hover:bg-orange-600 hover:shadow-lg">
+              Check Availability
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Domestic Trips (State) */}
       {domesticTrips && domesticTrips.length > 0 ? (

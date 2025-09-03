@@ -12,6 +12,28 @@ const TripSection = ({
   customTitleClass = '',
 }) => {
   const navigate = useNavigate();
+  console.log('trips', trips);
+  // Array of static image URLs for different cards
+  const cardImages = [
+    "https://images.pexels.com/photos/17167745/pexels-photo-17167745.jpeg",
+    "https://images.pexels.com/photos/28386075/pexels-photo-28386075.jpeg",
+    "https://images.pexels.com/photos/570026/pexels-photo-570026.jpeg",
+    "https://images.pexels.com/photos/1312464/pexels-photo-1312464.jpeg",
+    "https://images.pexels.com/photos/17167745/pexels-photo-17167745.jpeg",
+    "https://images.pexels.com/photos/28386075/pexels-photo-28386075.jpeg",
+    "https://images.pexels.com/photos/570026/pexels-photo-570026.jpeg",
+    "https://images.pexels.com/photos/1312464/pexels-photo-1312464.jpeg",
+    "https://images.pexels.com/photos/17167745/pexels-photo-17167745.jpeg",
+    "https://images.pexels.com/photos/28386075/pexels-photo-28386075.jpeg",
+    "https://images.pexels.com/photos/1312464/pexels-photo-1312464.jpeg",
+    "https://images.pexels.com/photos/17167745/pexels-photo-17167745.jpeg",
+    "https://images.pexels.com/photos/28386075/pexels-photo-28386075.jpeg",
+    "https://images.pexels.com/photos/570026/pexels-photo-570026.jpeg",
+    "https://images.pexels.com/photos/1312464/pexels-photo-1312464.jpeg",
+    "https://images.pexels.com/photos/17167745/pexels-photo-17167745.jpeg",
+    "https://images.pexels.com/photos/28386075/pexels-photo-28386075.jpeg",
+    "https://images.pexels.com/photos/1312464/pexels-photo-1312464.jpeg"
+  ];
 
   const handleCardClick = (tripId) => {
     navigate(`/product/${tripId}`);
@@ -26,7 +48,9 @@ const TripSection = ({
     <div className="relative">
       <section
         className="relative h-[300px] bg-cover bg-center pb-4 pt-12"
-        style={{ backgroundImage: `url('${backgroundImage}')` }}
+        style={{ backgroundImage: `url('https://images.pexels.com/photos/17167745/pexels-photo-17167745.jpeg')` }}
+      //  style={{ backgroundImage: `url('${backgroundImage}')` }}
+        
       >
         <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/40 to-black/20"></div>
         <div className="relative z-20 mx-auto max-w-full px-4 lg:px-8 pt-8 text-center">
@@ -83,7 +107,7 @@ const TripSection = ({
           onMouseUp={scroll.handleMouseUp}
           onMouseLeave={scroll.handleMouseLeave}
         >
-          {trips?.map(trip => (
+          {trips?.map((trip, index) => (
             <div
               key={trip[cardKey]}
               onClick={() => handleCardClick(trip.id)}
@@ -100,7 +124,8 @@ const TripSection = ({
               {/* Image Section */}
               <div className="relative h-56 w-full overflow-hidden rounded-t-xl">
                 <img
-                  src={trip.image || IMAGES.HIGH_QUALITY.MOUNTAIN_1}
+                  src={cardImages[index % cardImages.length]}
+                  //src={trip.image || IMAGES.HIGH_QUALITY.MOUNTAIN_1}
                   alt={trip.title}
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
