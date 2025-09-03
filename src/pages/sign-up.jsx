@@ -24,7 +24,7 @@ export function SignUp() {
             <Input
               size="lg"
               placeholder="name@mail.com"
-              className=" !border-t-blue-gray-200 focus:!border-t-gray-900"
+              className=" !border-t-blue-gray-200 focus:!border-t-gray-900 text-black"
               labelProps={{
                 className: 'before:content-none after:content-none',
               }}
